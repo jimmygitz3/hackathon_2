@@ -1,0 +1,4094 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zao-Direct- AI-Powered Marketplace for Small-Scale Farmers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style id="app-style">
+      :root {
+        --primary-color: #4caf50;
+        --primary-dark: #388e3c;
+        --primary-light: #c8e6c9;
+        --accent-color: #ff9800;
+        --text-dark: #333;
+        --text-light: #767676;
+        --bg-light: #f9f9f9;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        color: var(--text-dark);
+        background-color: var(--bg-light);
+      }
+
+      .btn-primary {
+        @apply bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-6 rounded-lg transition duration-200;
+      }
+
+      .btn-secondary {
+        @apply bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-6 rounded-lg transition duration-200;
+      }
+
+      .btn-outline {
+        @apply border border-green-600 text-green-600 hover:bg-green-50 font-medium py-2 px-6 rounded-lg transition duration-200;
+      }
+
+      .input-field {
+        @apply border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-green-500;
+      }
+
+      .card {
+        @apply bg-white rounded-lg shadow-md p-6;
+      }
+
+      .tab-active {
+        @apply border-b-2 border-green-600 text-green-600;
+      }
+
+      .tab-inactive {
+        @apply text-gray-500 hover:text-green-600;
+      }
+
+      .toast {
+        @apply fixed top-5 right-5 z-50 bg-white rounded-lg shadow-lg p-4 flex items-center;
+        animation: slideIn 0.3s, fadeOut 0.3s 2.5s forwards;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="min-h-screen flex flex-col">
+      <!-- Navigation -->
+      <nav id="main-nav" class="bg-white shadow-sm">
+        <div
+          class="container mx-auto px-4 py-3 flex items-center justify-between"
+        >
+          <a href="javascript:void(0)" class="flex items-center" id="home-link">
+            <img
+              src="https://marketplace.canva.com/EAEgVPgU7fs/4/0/1600w/canva-green-fresh-farm-circular-logo-sIVJ16ow24c.jpg"
+              alt="Zao-Direct Logo"
+              class="h-10 mr-2"
+            />
+            <span class="text-xl font-bold text-green-600">Zao-Direct</span>
+          </a>
+
+          <div id="nav-links" class="hidden md:flex items-center space-x-6">
+            <a
+              href="javascript:void(0)"
+              class="nav-link"
+              data-view="marketplace"
+              >Marketplace</a
+            >
+            <a
+              href="javascript:void(0)"
+              class="nav-link"
+              data-view="my-dashboard"
+              >Dashboard</a
+            >
+            <a href="javascript:void(0)" class="nav-link" data-view="ai-matches"
+              >AI Matches</a
+            >
+            <a href="javascript:void(0)" class="nav-link" data-view="help"
+              >Help</a
+            >
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <div id="user-profile-nav" class="hidden">
+              <button id="user-menu-button" class="flex items-center space-x-2">
+                <span id="user-name-display">User</span>
+                <img
+                  id="user-avatar"
+                  src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                  alt="Profile"
+                  class="w-8 h-8 rounded-full"
+                />
+              </button>
+              <button id="logout-button" class="btn-outline ml-2">
+                Logout
+              </button>
+            </div>
+            <div id="auth-buttons">
+              <button id="login-button" class="btn-outline">Login</button>
+              <button id="signup-button" class="btn-primary ml-2">
+                Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="flex-grow">
+        <!-- Welcome/Splash Screen -->
+        <section
+          id="welcome-view"
+          class="min-h-[calc(100vh-4rem)] flex flex-col"
+        >
+          <div
+            class="container mx-auto px-4 py-12 flex flex-col md:flex-row items-center"
+          >
+            <div class="md:w-1/2 mb-10 md:mb-0">
+              <h1 class="text-4xl md:text-5xl font-bold mb-6 text-green-700">
+                Connect. Grow. Prosper.
+              </h1>
+              <p class="text-xl mb-8 text-gray-600">
+                Zao-Direct connects small-scale farmers directly with buyers,
+                reducing waste and increasing profits through AI-powered
+                matching.
+              </p>
+              <div class="flex flex-col sm:flex-row gap-4">
+                <button
+                  id="farmer-signup"
+                  class="btn-primary text-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-seedling mr-2"></i> I'm a Farmer
+                </button>
+                <button
+                  id="buyer-signup"
+                  class="btn-secondary text-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-shopping-basket mr-2"></i> I'm a Buyer
+                </button>
+              </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center">
+              <img
+                src="https://cdn.pixabay.com/photo/2016/11/30/15/23/apples-1873078_960_720.jpg"
+                alt="Farmer with produce"
+                class="rounded-lg shadow-lg max-w-full h-auto"
+              />
+            </div>
+          </div>
+
+          <div class="bg-green-50 py-12">
+            <div class="container mx-auto px-4">
+              <h2 class="text-3xl font-bold text-center mb-10 text-green-700">
+                How AgriLink Works
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card text-center hover:shadow-lg transition-shadow">
+                  <div
+                    class="rounded-full bg-green-100 w-16 h-16 flex items-center justify-center mx-auto mb-4"
+                  >
+                    <i class="fas fa-camera text-2xl text-green-600"></i>
+                  </div>
+                  <h3 class="text-xl font-semibold mb-2">List Your Produce</h3>
+                  <p class="text-gray-600">
+                    Upload photos and details about your farm produce to create
+                    listings visible to potential buyers.
+                  </p>
+                </div>
+                <div class="card text-center hover:shadow-lg transition-shadow">
+                  <div
+                    class="rounded-full bg-green-100 w-16 h-16 flex items-center justify-center mx-auto mb-4"
+                  >
+                    <i class="fas fa-brain text-2xl text-green-600"></i>
+                  </div>
+                  <h3 class="text-xl font-semibold mb-2">AI-Powered Matches</h3>
+                  <p class="text-gray-600">
+                    Our smart system suggests potential buyers for your produce
+                    based on preferences and history.
+                  </p>
+                </div>
+                <div class="card text-center hover:shadow-lg transition-shadow">
+                  <div
+                    class="rounded-full bg-green-100 w-16 h-16 flex items-center justify-center mx-auto mb-4"
+                  >
+                    <i
+                      class="fas fa-money-bill-wave text-2xl text-green-600"
+                    ></i>
+                  </div>
+                  <h3 class="text-xl font-semibold mb-2">
+                    Secure Transactions
+                  </h3>
+                  <p class="text-gray-600">
+                    Safe payment processing and reliable delivery tracking for
+                    stress-free transactions.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Authentication Views -->
+        <section id="auth-view" class="min-h-screen py-12 hidden">
+          <div class="container mx-auto px-4">
+            <div class="max-w-md mx-auto card">
+              <div class="mb-6 text-center">
+                <h2 class="text-2xl font-bold" id="auth-title">
+                  Create Your Account
+                </h2>
+                <p id="auth-subtitle" class="text-gray-600 mt-2">
+                  Join as a farmer and start listing your produce
+                </p>
+              </div>
+
+              <div class="tabs flex border-b mb-6">
+                <button class="tab-active px-4 py-2 mr-4" id="tab-signup">
+                  Sign Up
+                </button>
+                <button class="tab-inactive px-4 py-2" id="tab-login">
+                  Login
+                </button>
+              </div>
+
+              <form id="signup-form">
+                <div class="mb-4" id="user-type-selector">
+                  <label class="block text-gray-700 mb-2">I am a:</label>
+                  <div class="flex">
+                    <label class="flex items-center mr-4">
+                      <input
+                        type="radio"
+                        name="user-type"
+                        value="farmer"
+                        class="mr-2"
+                        checked
+                      />
+                      Farmer
+                    </label>
+                    <label class="flex items-center">
+                      <input
+                        type="radio"
+                        name="user-type"
+                        value="buyer"
+                        class="mr-2"
+                      />
+                      Buyer
+                    </label>
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label for="email" class="block text-gray-700 mb-2"
+                    >Email</label
+                  >
+                  <input type="email" id="email" class="input-field" required />
+                </div>
+
+                <div class="mb-4">
+                  <label for="password" class="block text-gray-700 mb-2"
+                    >Password</label
+                  >
+                  <input
+                    type="password"
+                    id="password"
+                    class="input-field"
+                    required
+                  />
+                </div>
+
+                <div class="mb-6">
+                  <label for="confirm-password" class="block text-gray-700 mb-2"
+                    >Confirm Password</label
+                  >
+                  <input
+                    type="password"
+                    id="confirm-password"
+                    class="input-field"
+                    required
+                  />
+                </div>
+
+                <div class="mb-6">
+                  <label class="flex items-center">
+                    <input type="checkbox" class="mr-2" />
+                    <span class="text-gray-700"
+                      >I agree to the
+                      <a href="javascript:void(0)" class="text-green-600"
+                        >Terms of Service</a
+                      >
+                      and
+                      <a href="javascript:void(0)" class="text-green-600"
+                        >Privacy Policy</a
+                      ></span
+                    >
+                  </label>
+                </div>
+
+                <button type="submit" class="btn-primary w-full">
+                  Create Account
+                </button>
+              </form>
+
+              <form id="login-form" class="hidden">
+                <div class="mb-4">
+                  <label for="login-email" class="block text-gray-700 mb-2"
+                    >Email</label
+                  >
+                  <input
+                    type="email"
+                    id="login-email"
+                    class="input-field"
+                    required
+                  />
+                </div>
+
+                <div class="mb-6">
+                  <label for="login-password" class="block text-gray-700 mb-2"
+                    >Password</label
+                  >
+                  <input
+                    type="password"
+                    id="login-password"
+                    class="input-field"
+                    required
+                  />
+                  <div class="flex justify-end mt-1">
+                    <a href="javascript:void(0)" class="text-sm text-green-600"
+                      >Forgot password?</a
+                    >
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-primary w-full">Login</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Setup -->
+        <section id="profile-setup-view" class="py-12 hidden">
+          <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto card">
+              <div class="mb-6">
+                <h2 class="text-2xl font-bold">Complete Your Profile</h2>
+                <p class="text-gray-600 mt-1">
+                  Tell us more about you and your farm
+                </p>
+              </div>
+
+              <div class="mb-8">
+                <div class="flex flex-col items-center justify-center">
+                  <div
+                    class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden mb-2"
+                  >
+                    <img
+                      id="profile-image-preview"
+                      src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                      alt="Profile"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <button
+                    id="upload-profile-image"
+                    class="text-sm text-green-600 font-medium"
+                  >
+                    Upload photo
+                  </button>
+                  <input
+                    type="file"
+                    id="profile-image-input"
+                    class="hidden"
+                    accept="image/*"
+                  />
+                </div>
+              </div>
+
+              <form id="profile-setup-form">
+                <div class="mb-4">
+                  <label for="display-name" class="block text-gray-700 mb-2"
+                    >Display Name</label
+                  >
+                  <input
+                    type="text"
+                    id="display-name"
+                    class="input-field"
+                    required
+                  />
+                </div>
+
+                <div class="farmer-only">
+                  <div class="mb-4">
+                    <label for="farm-name" class="block text-gray-700 mb-2"
+                      >Farm Name</label
+                    >
+                    <input type="text" id="farm-name" class="input-field" />
+                  </div>
+
+                  <div class="mb-4">
+                    <label
+                      for="farm-description"
+                      class="block text-gray-700 mb-2"
+                      >About Your Farm</label
+                    >
+                    <textarea
+                      id="farm-description"
+                      rows="3"
+                      class="input-field"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label for="location" class="block text-gray-700 mb-2"
+                    >Location</label
+                  >
+                  <input
+                    type="text"
+                    id="location"
+                    class="input-field"
+                    placeholder="City, Region, Country"
+                    required
+                  />
+                  <button
+                    type="button"
+                    id="use-my-location"
+                    class="text-sm text-green-600 mt-1"
+                  >
+                    <i class="fas fa-map-marker-alt mr-1"></i> Use my current
+                    location
+                  </button>
+                </div>
+
+                <div class="mb-4">
+                  <label for="phone" class="block text-gray-700 mb-2"
+                    >Phone Number</label
+                  >
+                  <input type="tel" id="phone" class="input-field" />
+                </div>
+
+                <div class="mt-8">
+                  <button type="submit" class="btn-primary w-full">
+                    Complete Profile
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Farmer Dashboard -->
+        <section id="farmer-dashboard-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+              <h2 class="text-2xl font-bold">Farmer Dashboard</h2>
+              <button id="create-listing-button" class="btn-primary">
+                <i class="fas fa-plus mr-2"></i> Create New Listing
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div class="card bg-green-50">
+                <div class="flex items-center">
+                  <div class="rounded-full bg-green-100 p-3 mr-4">
+                    <i class="fas fa-leaf text-xl text-green-600"></i>
+                  </div>
+                  <div>
+                    <p class="text-gray-600">Active Listings</p>
+                    <h3 id="active-listings-count" class="text-2xl font-bold">
+                      0
+                    </h3>
+                  </div>
+                </div>
+              </div>
+              <div class="card bg-blue-50">
+                <div class="flex items-center">
+                  <div class="rounded-full bg-blue-100 p-3 mr-4">
+                    <i class="fas fa-shopping-cart text-xl text-blue-600"></i>
+                  </div>
+                  <div>
+                    <p class="text-gray-600">Pending Orders</p>
+                    <h3 id="pending-orders-count" class="text-2xl font-bold">
+                      0
+                    </h3>
+                  </div>
+                </div>
+              </div>
+              <div class="card bg-yellow-50">
+                <div class="flex items-center">
+                  <div class="rounded-full bg-yellow-100 p-3 mr-4">
+                    <i
+                      class="fas fa-money-bill-wave text-xl text-yellow-600"
+                    ></i>
+                  </div>
+                  <div>
+                    <p class="text-gray-600">Total Earnings</p>
+                    <h3 id="total-earnings" class="text-2xl font-bold">
+                      $0.00
+                    </h3>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <div class="border-b border-gray-200">
+                <ul class="flex flex-wrap -mb-px">
+                  <li class="mr-2">
+                    <button
+                      class="tab-active inline-block p-4"
+                      data-tab="my-listings"
+                    >
+                      My Listings
+                    </button>
+                  </li>
+                  <li class="mr-2">
+                    <button
+                      class="tab-inactive inline-block p-4"
+                      data-tab="sales-history"
+                    >
+                      Sales History
+                    </button>
+                  </li>
+                  <li class="mr-2">
+                    <button
+                      class="tab-inactive inline-block p-4"
+                      data-tab="buyer-interest"
+                    >
+                      Buyer Interest
+                    </button>
+                  </li>
+                  <li class="mr-2">
+                    <button
+                      class="tab-inactive inline-block p-4"
+                      data-tab="earnings"
+                    >
+                      Earnings
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- My Listings Tab -->
+              <div id="my-listings-tab" class="py-4">
+                <div
+                  id="no-listings"
+                  class="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg"
+                >
+                  <div class="text-gray-500">
+                    <i class="fas fa-seedling text-4xl mb-4"></i>
+                    <h3 class="text-xl font-medium mb-2">No listings yet</h3>
+                    <p class="mb-4">
+                      Create your first listing to start selling your produce
+                    </p>
+                    <button id="create-first-listing" class="btn-primary">
+                      <i class="fas fa-plus mr-2"></i> Create Listing
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  id="listings-grid"
+                  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden"
+                >
+                  <!-- Listings will be populated here -->
+                </div>
+              </div>
+
+              <!-- Sales History Tab -->
+              <div id="sales-history-tab" class="py-4 hidden">
+                <div class="overflow-x-auto">
+                  <table class="min-w-full bg-white">
+                    <thead class="bg-gray-100">
+                      <tr>
+                        <th class="py-3 px-4 text-left">Order ID</th>
+                        <th class="py-3 px-4 text-left">Date</th>
+                        <th class="py-3 px-4 text-left">Buyer</th>
+                        <th class="py-3 px-4 text-left">Product</th>
+                        <th class="py-3 px-4 text-left">Quantity</th>
+                        <th class="py-3 px-4 text-left">Amount</th>
+                        <th class="py-3 px-4 text-left">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sales-table-body">
+                      <tr>
+                        <td colspan="7" class="py-8 text-center text-gray-500">
+                          No sales data available yet
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Buyer Interest Tab -->
+              <div id="buyer-interest-tab" class="py-4 hidden">
+                <div id="buyer-interest-list" class="space-y-4">
+                  <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-comment-dots text-3xl mb-3"></i>
+                    <p>No buyer inquiries yet</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Earnings Tab -->
+              <div id="earnings-tab" class="py-4 hidden">
+                <div class="card">
+                  <h3 class="text-xl font-semibold mb-6">Earnings Overview</h3>
+                  <div class="h-64 mb-8">
+                    <canvas id="earnings-chart"></canvas>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                      <p class="text-gray-600 mb-1">This Month</p>
+                      <h4 class="text-xl font-bold">$0.00</h4>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                      <p class="text-gray-600 mb-1">Last Month</p>
+                      <h4 class="text-xl font-bold">$0.00</h4>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                      <p class="text-gray-600 mb-1">All Time</p>
+                      <h4 class="text-xl font-bold">$0.00</h4>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Create Listing -->
+        <section id="create-listing-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto">
+              <div class="flex items-center mb-6">
+                <button id="back-to-dashboard" class="text-green-600 mr-4">
+                  <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2 class="text-2xl font-bold">Create New Listing</h2>
+              </div>
+
+              <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <div class="p-6">
+                  <!-- Progress Bar -->
+                  <div class="relative pt-1 mb-8">
+                    <div class="flex mb-2 items-center justify-between">
+                      <div>
+                        <span
+                          id="step-indicator"
+                          class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-green-600 bg-green-200"
+                        >
+                          Step 1 of 3
+                        </span>
+                      </div>
+                      <div class="text-right">
+                        <span
+                          id="progress-percentage"
+                          class="text-xs font-semibold inline-block text-green-600"
+                        >
+                          33%
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-green-200"
+                    >
+                      <div
+                        id="progress-bar"
+                        style="width: 33%"
+                        class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-green-600"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <!-- Step 1: Image Upload -->
+                  <div id="listing-step-1" class="listing-step">
+                    <h3 class="text-lg font-medium mb-4">
+                      Upload Product Images
+                    </h3>
+                    <p class="text-gray-600 mb-6">
+                      Add up to 5 high-quality images of your product
+                    </p>
+
+                    <div
+                      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 mb-6"
+                    >
+                      <div
+                        class="relative aspect-square border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition"
+                      >
+                        <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+                        <span class="text-sm text-gray-500">Main Photo</span>
+                        <input
+                          type="file"
+                          class="listing-image-input absolute inset-0 opacity-0 cursor-pointer"
+                          data-index="0"
+                          accept="image/*"
+                        />
+                      </div>
+                      <div
+                        class="relative aspect-square border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition"
+                      >
+                        <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+                        <span class="text-sm text-gray-500">Photo 2</span>
+                        <input
+                          type="file"
+                          class="listing-image-input absolute inset-0 opacity-0 cursor-pointer"
+                          data-index="1"
+                          accept="image/*"
+                        />
+                      </div>
+                      <div
+                        class="relative aspect-square border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition"
+                      >
+                        <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+                        <span class="text-sm text-gray-500">Photo 3</span>
+                        <input
+                          type="file"
+                          class="listing-image-input absolute inset-0 opacity-0 cursor-pointer"
+                          data-index="2"
+                          accept="image/*"
+                        />
+                      </div>
+                      <div
+                        class="relative aspect-square border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition"
+                      >
+                        <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+                        <span class="text-sm text-gray-500">Photo 4</span>
+                        <input
+                          type="file"
+                          class="listing-image-input absolute inset-0 opacity-0 cursor-pointer"
+                          data-index="3"
+                          accept="image/*"
+                        />
+                      </div>
+                      <div
+                        class="relative aspect-square border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition"
+                      >
+                        <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+                        <span class="text-sm text-gray-500">Photo 5</span>
+                        <input
+                          type="file"
+                          class="listing-image-input absolute inset-0 opacity-0 cursor-pointer"
+                          data-index="4"
+                          accept="image/*"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                      <button id="next-step-1" class="btn-primary">
+                        Continue
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Step 2: Listing Details -->
+                  <div id="listing-step-2" class="listing-step hidden">
+                    <h3 class="text-lg font-medium mb-4">Product Details</h3>
+                    <p class="text-gray-600 mb-6">
+                      Provide information about your product
+                    </p>
+
+                    <div class="space-y-4">
+                      <div>
+                        <label
+                          for="listing-title"
+                          class="block text-gray-700 mb-2"
+                          >Product Title</label
+                        >
+                        <input
+                          type="text"
+                          id="listing-title"
+                          class="input-field"
+                          placeholder="e.g. Organic Red Apples"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          for="listing-category"
+                          class="block text-gray-700 mb-2"
+                          >Category</label
+                        >
+                        <select id="listing-category" class="input-field">
+                          <option value="">Select a category</option>
+                          <option value="fruits">Fruits</option>
+                          <option value="vegetables">Vegetables</option>
+                          <option value="grains">Grains</option>
+                          <option value="dairy">Dairy</option>
+                          <option value="poultry">Poultry</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          for="listing-description"
+                          class="block text-gray-700 mb-2"
+                          >Description</label
+                        >
+                        <textarea
+                          id="listing-description"
+                          rows="4"
+                          class="input-field"
+                          placeholder="Describe your product in detail..."
+                        ></textarea>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            for="listing-quantity"
+                            class="block text-gray-700 mb-2"
+                            >Available Quantity</label
+                          >
+                          <div class="flex">
+                            <input
+                              type="number"
+                              id="listing-quantity"
+                              class="input-field rounded-r-none"
+                              min="1"
+                            />
+                            <select
+                              id="listing-unit"
+                              class="border border-l-0 border-gray-300 rounded-r-lg px-4 py-2 focus:outline-none focus:border-green-500"
+                            >
+                              <option value="kg">kg</option>
+                              <option value="lb">lb</option>
+                              <option value="pcs">pcs</option>
+                              <option value="dozen">dozen</option>
+                              <option value="liters">liters</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div>
+                          <label
+                            for="listing-price"
+                            class="block text-gray-700 mb-2"
+                            >Price per Unit</label
+                          >
+                          <div class="relative">
+                            <div
+                              class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"
+                            >
+                              <span class="text-gray-500">$</span>
+                            </div>
+                            <input
+                              type="number"
+                              id="listing-price"
+                              class="input-field pl-8"
+                              min="0.01"
+                              step="0.01"
+                              placeholder="0.00"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <label
+                          for="listing-location"
+                          class="block text-gray-700 mb-2"
+                          >Pickup Location</label
+                        >
+                        <input
+                          type="text"
+                          id="listing-location"
+                          class="input-field"
+                          placeholder="Farm address or nearest town"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="flex justify-between mt-8">
+                      <button id="prev-step-2" class="btn-outline">Back</button>
+                      <button id="next-step-2" class="btn-primary">
+                        Continue
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Step 3: Review & Submit -->
+                  <div id="listing-step-3" class="listing-step hidden">
+                    <h3 class="text-lg font-medium mb-4">Review Listing</h3>
+                    <p class="text-gray-600 mb-6">
+                      Please review all details before submitting
+                    </p>
+
+                    <div class="border border-gray-200 rounded-lg p-4 mb-6">
+                      <div class="mb-4">
+                        <h4 class="font-medium text-gray-900">
+                          Product Images
+                        </h4>
+                        <div class="flex overflow-x-auto space-x-2 py-2">
+                          <div id="preview-images" class="flex space-x-2">
+                            <!-- Image previews will be inserted here -->
+                            <div
+                              class="w-20 h-20 bg-gray-100 rounded flex items-center justify-center"
+                            >
+                              <i class="fas fa-image text-gray-400"></i>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <p class="text-sm text-gray-600">Title</p>
+                          <p id="preview-title" class="font-medium">-</p>
+                        </div>
+                        <div>
+                          <p class="text-sm text-gray-600">Category</p>
+                          <p id="preview-category" class="font-medium">-</p>
+                        </div>
+                      </div>
+                      <hr class="my-3" />
+                      <div>
+                        <p class="text-sm text-gray-600">Description</p>
+                        <p id="preview-description" class="font-medium">-</p>
+                      </div>
+                      <hr class="my-3" />
+                      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <p class="text-sm text-gray-600">Quantity</p>
+                          <p id="preview-quantity" class="font-medium">-</p>
+                        </div>
+                        <div>
+                          <p class="text-sm text-gray-600">Price</p>
+                          <p id="preview-price" class="font-medium">-</p>
+                        </div>
+                        <div>
+                          <p class="text-sm text-gray-600">Location</p>
+                          <p id="preview-location" class="font-medium">-</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex justify-between">
+                      <button id="prev-step-3" class="btn-outline">Back</button>
+                      <button id="submit-listing" class="btn-primary">
+                        Submit Listing
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Buyer Marketplace -->
+        <section id="marketplace-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-8">Marketplace</h2>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 mb-8">
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                  <label
+                    for="filter-category"
+                    class="block text-gray-700 mb-2 text-sm"
+                    >Category</label
+                  >
+                  <select id="filter-category" class="input-field">
+                    <option value="">All Categories</option>
+                    <option value="fruits">Fruits</option>
+                    <option value="vegetables">Vegetables</option>
+                    <option value="grains">Grains</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="poultry">Poultry</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="filter-location"
+                    class="block text-gray-700 mb-2 text-sm"
+                    >Location</label
+                  >
+                  <input
+                    type="text"
+                    id="filter-location"
+                    class="input-field"
+                    placeholder="City or region"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="filter-price"
+                    class="block text-gray-700 mb-2 text-sm"
+                    >Max Price ($)</label
+                  >
+                  <input
+                    type="range"
+                    id="filter-price"
+                    min="0"
+                    max="100"
+                    step="5"
+                    class="w-full"
+                  />
+                  <div class="flex justify-between">
+                    <span class="text-xs text-gray-500">$0</span>
+                    <span id="price-display" class="text-xs text-gray-500"
+                      >$50</span
+                    >
+                    <span class="text-xs text-gray-500">$100</span>
+                  </div>
+                </div>
+                <div class="flex items-end">
+                  <button id="apply-filters" class="btn-primary w-full">
+                    Apply Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="marketplace-grid"
+              class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+            >
+              <!-- Loading state -->
+              <div class="col-span-full flex justify-center py-12">
+                <div
+                  class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-700"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Product Detail -->
+        <section id="product-detail-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto">
+              <div class="mb-6">
+                <button id="back-to-marketplace" class="text-green-600">
+                  <i class="fas fa-arrow-left mr-2"></i> Back to Marketplace
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                  <div
+                    id="product-image-main"
+                    class="bg-gray-100 rounded-lg h-80 flex items-center justify-center mb-4"
+                  >
+                    <img
+                      src=""
+                      alt="Product"
+                      class="max-h-full max-w-full object-contain rounded-lg hidden"
+                    />
+                    <div class="text-gray-400">
+                      <i class="fas fa-image text-3xl"></i>
+                    </div>
+                  </div>
+                  <div id="product-thumbnails" class="grid grid-cols-5 gap-2">
+                    <!-- Thumbnails will be added here -->
+                  </div>
+                </div>
+                <div>
+                  <h2 id="product-title" class="text-2xl font-bold mb-2">
+                    Product Title
+                  </h2>
+                  <div class="flex items-center mb-4">
+                    <div
+                      class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded"
+                    >
+                      <span id="product-category">Category</span>
+                    </div>
+                    <div class="text-sm text-gray-500 ml-4 flex items-center">
+                      <i class="fas fa-map-marker-alt mr-1"></i>
+                      <span id="product-location">Location</span>
+                    </div>
+                  </div>
+                  <div class="text-2xl font-bold text-green-700 mb-4">
+                    $<span id="product-price">0.00</span>
+                    <span class="text-lg text-gray-600"
+                      >/ <span id="product-unit">unit</span></span
+                    >
+                  </div>
+                  <p id="product-description" class="text-gray-700 mb-6">
+                    Product description will appear here.
+                  </p>
+
+                  <div class="mb-6">
+                    <div class="flex items-center mb-1">
+                      <h3 class="font-medium">Seller</h3>
+                      <div class="ml-auto flex items-center">
+                        <div class="flex text-yellow-400 text-sm">
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-gray-600 text-sm ml-1">4.5</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center">
+                      <img
+                        id="seller-avatar"
+                        src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                        alt="Seller"
+                        class="w-10 h-10 rounded-full mr-3"
+                      />
+                      <div>
+                        <p id="seller-name" class="font-medium">Seller Name</p>
+                        <p id="seller-joined" class="text-sm text-gray-500">
+                          Joined AgriLink in 2025
+                        </p>
+                      </div>
+                      <button id="message-seller" class="btn-outline ml-auto">
+                        <i class="fas fa-comment-alt mr-2"></i> Message
+                      </button>
+                    </div>
+                  </div>
+
+                  <hr class="my-6" />
+
+                  <div class="mb-6">
+                    <h3 class="font-medium mb-2">Available Quantity</h3>
+                    <p class="text-lg font-bold">
+                      <span id="product-quantity">0</span>
+                      <span id="product-quantity-unit">kg</span> available
+                    </p>
+                  </div>
+
+                  <div class="mb-6">
+                    <label for="order-quantity" class="block text-gray-700 mb-2"
+                      >Order Quantity</label
+                    >
+                    <div class="flex">
+                      <button
+                        id="decrease-quantity"
+                        class="border border-gray-300 px-3 py-2 rounded-l-lg bg-gray-50"
+                      >
+                        <i class="fas fa-minus text-gray-500"></i>
+                      </button>
+                      <input
+                        type="number"
+                        id="order-quantity"
+                        class="border-y border-gray-300 px-4 py-2 text-center w-24"
+                        value="1"
+                        min="1"
+                      />
+                      <button
+                        id="increase-quantity"
+                        class="border border-gray-300 px-3 py-2 rounded-r-lg bg-gray-50"
+                      >
+                        <i class="fas fa-plus text-gray-500"></i>
+                      </button>
+                      <span
+                        id="order-unit"
+                        class="ml-2 flex items-center text-gray-700"
+                        >kg</span
+                      >
+                    </div>
+                  </div>
+
+                  <button id="place-order" class="btn-primary w-full mb-4">
+                    Place Order
+                  </button>
+
+                  <div class="text-center text-sm text-gray-600">
+                    <i class="fas fa-shield-alt mr-1"></i> Secure payment
+                    processing. 100% buyer protection.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Order Checkout -->
+        <section id="checkout-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+              <div class="mb-6">
+                <button id="back-to-product" class="text-green-600">
+                  <i class="fas fa-arrow-left mr-2"></i> Back to Product
+                </button>
+              </div>
+
+              <h2 class="text-2xl font-bold mb-8">Checkout</h2>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="md:col-span-2">
+                  <div class="card mb-6">
+                    <h3 class="text-lg font-medium mb-4">
+                      Shipping Information
+                    </h3>
+                    <div class="space-y-4">
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            for="checkout-first-name"
+                            class="block text-gray-700 mb-2 text-sm"
+                            >First Name</label
+                          >
+                          <input
+                            type="text"
+                            id="checkout-first-name"
+                            class="input-field"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            for="checkout-last-name"
+                            class="block text-gray-700 mb-2 text-sm"
+                            >Last Name</label
+                          >
+                          <input
+                            type="text"
+                            id="checkout-last-name"
+                            class="input-field"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label
+                          for="checkout-phone"
+                          class="block text-gray-700 mb-2 text-sm"
+                          >Phone Number</label
+                        >
+                        <input
+                          type="tel"
+                          id="checkout-phone"
+                          class="input-field"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          for="checkout-address"
+                          class="block text-gray-700 mb-2 text-sm"
+                          >Address</label
+                        >
+                        <input
+                          type="text"
+                          id="checkout-address"
+                          class="input-field"
+                        />
+                      </div>
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            for="checkout-city"
+                            class="block text-gray-700 mb-2 text-sm"
+                            >City</label
+                          >
+                          <input
+                            type="text"
+                            id="checkout-city"
+                            class="input-field"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            for="checkout-zip"
+                            class="block text-gray-700 mb-2 text-sm"
+                            >ZIP Code</label
+                          >
+                          <input
+                            type="text"
+                            id="checkout-zip"
+                            class="input-field"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label
+                          for="checkout-notes"
+                          class="block text-gray-700 mb-2 text-sm"
+                          >Delivery Notes (Optional)</label
+                        >
+                        <textarea
+                          id="checkout-notes"
+                          rows="2"
+                          class="input-field"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h3 class="text-lg font-medium mb-4">Payment Method</h3>
+                    <div class="space-y-3">
+                      <label
+                        class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50"
+                      >
+                        <input
+                          type="radio"
+                          name="payment-method"
+                          value="credit-card"
+                          class="mr-3"
+                          checked
+                        />
+                        <div class="flex items-center">
+                          <i class="fas fa-credit-card text-gray-600 mr-2"></i>
+                          <span>Credit/Debit Card</span>
+                        </div>
+                        <div class="ml-auto flex space-x-2">
+                          <i class="fab fa-cc-visa text-blue-700"></i>
+                          <i class="fab fa-cc-mastercard text-red-600"></i>
+                          <i class="fab fa-cc-amex text-blue-500"></i>
+                        </div>
+                      </label>
+                      <label
+                        class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50"
+                      >
+                        <input
+                          type="radio"
+                          name="payment-method"
+                          value="paypal"
+                          class="mr-3"
+                        />
+                        <div class="flex items-center">
+                          <i class="fab fa-paypal text-blue-600 mr-2"></i>
+                          <span>PayPal</span>
+                        </div>
+                      </label>
+                      <label
+                        class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50"
+                      >
+                        <input
+                          type="radio"
+                          name="payment-method"
+                          value="mpesa"
+                          class="mr-3"
+                        />
+                        <div class="flex items-center">
+                          <i
+                            class="fas fa-money-bill-wave text-green-600 mr-2"
+                          ></i>
+                          <span>M-Pesa</span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="card sticky top-4">
+                    <h3 class="text-lg font-medium mb-4">Order Summary</h3>
+                    <div class="flex items-center mb-4">
+                      <img
+                        id="checkout-product-image"
+                        src=""
+                        alt="Product"
+                        class="w-16 h-16 object-cover rounded mr-3"
+                      />
+                      <div>
+                        <h4 id="checkout-product-title" class="font-medium">
+                          Product Title
+                        </h4>
+                        <p
+                          id="checkout-product-quantity"
+                          class="text-sm text-gray-600"
+                        >
+                          1 kg
+                        </p>
+                      </div>
+                    </div>
+                    <hr class="my-4" />
+                    <div class="space-y-2 text-sm">
+                      <div class="flex justify-between">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span id="checkout-subtotal">$0.00</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-gray-600">Delivery Fee</span>
+                        <span id="checkout-delivery">$0.00</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-gray-600">Service Fee</span>
+                        <span id="checkout-service-fee">$0.00</span>
+                      </div>
+                    </div>
+                    <hr class="my-4" />
+                    <div class="flex justify-between text-lg font-bold mb-6">
+                      <span>Total</span>
+                      <span id="checkout-total">$0.00</span>
+                    </div>
+                    <button id="complete-order" class="btn-primary w-full">
+                      Complete Order
+                    </button>
+                    <p class="text-xs text-gray-500 text-center mt-4">
+                      By completing this order, you agree to AgriLink's
+                      <a href="javascript:void(0)" class="text-green-600"
+                        >Terms of Service</a
+                      >
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI Matches -->
+        <section id="ai-matches-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-2">AI-Powered Matches</h2>
+            <p class="text-gray-600 mb-8">
+              Personalized recommendations based on your activity
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div class="col-span-2">
+                <div class="card mb-6">
+                  <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold">
+                      <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                      Recommended Products
+                    </h3>
+                    <button id="refresh-recommendations" class="text-green-600">
+                      <i class="fas fa-sync-alt"></i>
+                    </button>
+                  </div>
+                  <div
+                    id="ai-recommendations"
+                    class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                  >
+                    <div class="animate-pulse">
+                      <div class="bg-gray-200 h-40 rounded-lg mb-2"></div>
+                      <div class="bg-gray-200 h-4 rounded mb-2"></div>
+                      <div class="bg-gray-200 h-4 w-2/3 rounded"></div>
+                    </div>
+                    <div class="animate-pulse">
+                      <div class="bg-gray-200 h-40 rounded-lg mb-2"></div>
+                      <div class="bg-gray-200 h-4 rounded mb-2"></div>
+                      <div class="bg-gray-200 h-4 w-2/3 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="mb-6">
+                    <h3 class="text-xl font-semibold">
+                      <i class="fas fa-chart-line text-blue-500 mr-2"></i>
+                      Market Insights
+                    </h3>
+                  </div>
+                  <div class="mb-6">
+                    <h4 class="font-medium mb-2">Price Trends</h4>
+                    <div class="h-64 mb-4">
+                      <canvas id="price-trends-chart"></canvas>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 class="font-medium mb-2">Seasonal Availability</h4>
+                    <div class="overflow-x-auto">
+                      <table class="min-w-full bg-white">
+                        <thead class="bg-gray-50 text-xs uppercase">
+                          <tr>
+                            <th class="py-2 px-3 text-left">Product</th>
+                            <th class="py-2 px-3 text-center">Jan</th>
+                            <th class="py-2 px-3 text-center">Feb</th>
+                            <th class="py-2 px-3 text-center">Mar</th>
+                            <th class="py-2 px-3 text-center">Apr</th>
+                            <th class="py-2 px-3 text-center">May</th>
+                            <th class="py-2 px-3 text-center">Jun</th>
+                            <th class="py-2 px-3 text-center">Jul</th>
+                            <th class="py-2 px-3 text-center">Aug</th>
+                            <th class="py-2 px-3 text-center">Sep</th>
+                            <th class="py-2 px-3 text-center">Oct</th>
+                            <th class="py-2 px-3 text-center">Nov</th>
+                            <th class="py-2 px-3 text-center">Dec</th>
+                          </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                          <tr class="border-b">
+                            <td class="py-2 px-3 font-medium">Apples</td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                          </tr>
+                          <tr class="border-b">
+                            <td class="py-2 px-3 font-medium">Tomatoes</td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                          </tr>
+                          <tr class="border-b">
+                            <td class="py-2 px-3 font-medium">Corn</td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-green-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-yellow-500"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                            <td class="py-2 px-3 text-center">
+                              <i class="fas fa-circle text-gray-300"></i>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <div class="flex justify-end mt-2">
+                        <div
+                          class="flex items-center text-xs text-gray-600 mr-4"
+                        >
+                          <i class="fas fa-circle text-green-500 mr-1"></i> High
+                          Availability
+                        </div>
+                        <div
+                          class="flex items-center text-xs text-gray-600 mr-4"
+                        >
+                          <i class="fas fa-circle text-yellow-500 mr-1"></i>
+                          Medium Availability
+                        </div>
+                        <div class="flex items-center text-xs text-gray-600">
+                          <i class="fas fa-circle text-gray-300 mr-1"></i> Low
+                          Availability
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="card mb-6">
+                    <h3 class="text-xl font-semibold mb-4">
+                      <i class="fas fa-bullseye text-red-500 mr-2"></i>
+                      Surplus Alerts
+                    </h3>
+                    <div class="space-y-3">
+                      <div
+                        class="border-l-4 border-orange-500 bg-orange-50 p-3 rounded-r-lg"
+                      >
+                        <h4 class="font-medium text-orange-800">
+                          Tomato Surplus
+                        </h4>
+                        <p class="text-sm text-orange-700">
+                          Multiple farms reporting excess tomatoes available.
+                          Current market price trending down.
+                        </p>
+                        <div class="mt-2">
+                          <a
+                            href="javascript:void(0)"
+                            class="text-xs text-orange-700 font-medium underline"
+                            >View tomato listings</a
+                          >
+                        </div>
+                      </div>
+                      <div
+                        class="border-l-4 border-blue-500 bg-blue-50 p-3 rounded-r-lg"
+                      >
+                        <h4 class="font-medium text-blue-800">
+                          High Demand: Organic Eggs
+                        </h4>
+                        <p class="text-sm text-blue-700">
+                          Buyers searching for organic eggs. Limited supply
+                          available.
+                        </p>
+                        <div class="mt-2">
+                          <a
+                            href="javascript:void(0)"
+                            class="text-xs text-blue-700 font-medium underline"
+                            >List eggs now</a
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h3 class="text-xl font-semibold mb-4">
+                      <i class="fas fa-users text-purple-500 mr-2"></i>
+                      Connect with Buyers
+                    </h3>
+                    <div class="space-y-4">
+                      <div class="flex items-center">
+                        <img
+                          src="https://cdn.pixabay.com/photo/2017/08/01/01/33/beanie-2562646_960_720.jpg"
+                          alt="Buyer"
+                          class="w-12 h-12 rounded-full mr-3"
+                        />
+                        <div>
+                          <p class="font-medium">Farm to Table Restaurant</p>
+                          <p class="text-sm text-gray-600">
+                            Looking for organic vegetables
+                          </p>
+                        </div>
+                        <button class="btn-outline text-sm ml-auto">
+                          Connect
+                        </button>
+                      </div>
+                      <div class="flex items-center">
+                        <img
+                          src="https://cdn.pixabay.com/photo/2017/08/01/01/33/beanie-2562646_960_720.jpg"
+                          alt="Buyer"
+                          class="w-12 h-12 rounded-full mr-3"
+                        />
+                        <div>
+                          <p class="font-medium">Local Co-op</p>
+                          <p class="text-sm text-gray-600">
+                            Buys fruits in bulk weekly
+                          </p>
+                        </div>
+                        <button class="btn-outline text-sm ml-auto">
+                          Connect
+                        </button>
+                      </div>
+                      <div class="flex items-center">
+                        <img
+                          src="https://cdn.pixabay.com/photo/2017/08/01/01/33/beanie-2562646_960_720.jpg"
+                          alt="Buyer"
+                          class="w-12 h-12 rounded-full mr-3"
+                        />
+                        <div>
+                          <p class="font-medium">Green Market</p>
+                          <p class="text-sm text-gray-600">
+                            Interested in poultry and eggs
+                          </p>
+                        </div>
+                        <button class="btn-outline text-sm ml-auto">
+                          Connect
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Admin Panel -->
+        <section id="admin-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-2">Admin Panel</h2>
+            <p class="text-gray-600 mb-8">System management and monitoring</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+              <div class="card bg-blue-50">
+                <h3 class="font-medium mb-1">Total Users</h3>
+                <p class="text-3xl font-bold">254</p>
+                <p class="text-sm text-gray-600 mt-1">+12 this week</p>
+              </div>
+              <div class="card bg-green-50">
+                <h3 class="font-medium mb-1">Active Listings</h3>
+                <p class="text-3xl font-bold">127</p>
+                <p class="text-sm text-gray-600 mt-1">+8 this week</p>
+              </div>
+              <div class="card bg-yellow-50">
+                <h3 class="font-medium mb-1">Completed Trades</h3>
+                <p class="text-3xl font-bold">86</p>
+                <p class="text-sm text-gray-600 mt-1">+15 this week</p>
+              </div>
+              <div class="card bg-red-50">
+                <h3 class="font-medium mb-1">Flagged Content</h3>
+                <p class="text-3xl font-bold">3</p>
+                <p class="text-sm text-gray-600 mt-1">Action required</p>
+              </div>
+            </div>
+
+            <div class="card mb-8">
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold">User Management</h3>
+                <div class="flex">
+                  <div class="relative mr-2">
+                    <input
+                      type="text"
+                      placeholder="Search users..."
+                      class="input-field py-1 pl-8 pr-4"
+                    />
+                    <div
+                      class="absolute inset-y-0 left-0 pl-3 flex items-center"
+                    >
+                      <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                  </div>
+                  <select
+                    class="border border-gray-300 rounded-lg px-4 py-1 focus:outline-none focus:border-green-500"
+                  >
+                    <option>All Users</option>
+                    <option>Farmers</option>
+                    <option>Buyers</option>
+                    <option>Flagged</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="min-w-full">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="py-3 px-4 text-left">User ID</th>
+                      <th class="py-3 px-4 text-left">Name</th>
+                      <th class="py-3 px-4 text-left">Email</th>
+                      <th class="py-3 px-4 text-left">Type</th>
+                      <th class="py-3 px-4 text-left">Joined</th>
+                      <th class="py-3 px-4 text-left">Status</th>
+                      <th class="py-3 px-4 text-left">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b">
+                      <td class="py-3 px-4">001</td>
+                      <td class="py-3 px-4">John Smith</td>
+                      <td class="py-3 px-4">john@example.com</td>
+                      <td class="py-3 px-4">Farmer</td>
+                      <td class="py-3 px-4">Jan 15, 2025</td>
+                      <td class="py-3 px-4">
+                        <span
+                          class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
+                          >Active</span
+                        >
+                      </td>
+                      <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 mr-2">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-800">
+                          <i class="fas fa-flag"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="border-b">
+                      <td class="py-3 px-4">002</td>
+                      <td class="py-3 px-4">Emily Johnson</td>
+                      <td class="py-3 px-4">emily@example.com</td>
+                      <td class="py-3 px-4">Buyer</td>
+                      <td class="py-3 px-4">Feb 3, 2025</td>
+                      <td class="py-3 px-4">
+                        <span
+                          class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
+                          >Active</span
+                        >
+                      </td>
+                      <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 mr-2">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-800">
+                          <i class="fas fa-flag"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="border-b bg-red-50">
+                      <td class="py-3 px-4">003</td>
+                      <td class="py-3 px-4">Robert Williams</td>
+                      <td class="py-3 px-4">robert@example.com</td>
+                      <td class="py-3 px-4">Farmer</td>
+                      <td class="py-3 px-4">Mar 12, 2025</td>
+                      <td class="py-3 px-4">
+                        <span
+                          class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs"
+                          >Flagged</span
+                        >
+                      </td>
+                      <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 mr-2">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-green-600 hover:text-green-800">
+                          <i class="fas fa-check"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="flex justify-between items-center mt-6">
+                <span class="text-sm text-gray-600"
+                  >Showing 1-3 of 254 users</span
+                >
+                <div class="flex">
+                  <button
+                    class="px-3 py-1 border border-gray-300 rounded-l-lg bg-gray-50"
+                  >
+                    <i class="fas fa-chevron-left text-gray-600"></i>
+                  </button>
+                  <button class="px-3 py-1 border-y border-gray-300 bg-white">
+                    1
+                  </button>
+                  <button class="px-3 py-1 border-y border-gray-300 bg-gray-50">
+                    2
+                  </button>
+                  <button class="px-3 py-1 border-y border-gray-300 bg-gray-50">
+                    3
+                  </button>
+                  <button
+                    class="px-3 py-1 border border-gray-300 rounded-r-lg bg-gray-50"
+                  >
+                    <i class="fas fa-chevron-right text-gray-600"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="card">
+                <h3 class="text-xl font-semibold mb-4">Category Management</h3>
+                <div class="space-y-2 mb-4">
+                  <div
+                    class="flex items-center justify-between p-2 bg-gray-50 rounded"
+                  >
+                    <span>Fruits</span>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-2 bg-gray-50 rounded"
+                  >
+                    <span>Vegetables</span>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-2 bg-gray-50 rounded"
+                  >
+                    <span>Grains</span>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-2 bg-gray-50 rounded"
+                  >
+                    <span>Dairy</span>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-2 bg-gray-50 rounded"
+                  >
+                    <span>Poultry</span>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex">
+                  <input
+                    type="text"
+                    placeholder="New category name"
+                    class="input-field rounded-r-none"
+                  />
+                  <button
+                    class="bg-green-600 text-white py-2 px-4 rounded-r-lg"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 class="text-xl font-semibold mb-4">System Metrics</h3>
+                <div class="mb-6">
+                  <canvas id="system-metrics-chart"></canvas>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="p-3 bg-gray-50 rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-600">
+                      System Uptime
+                    </h4>
+                    <p class="text-lg font-bold">99.9%</p>
+                  </div>
+                  <div class="p-3 bg-gray-50 rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-600">
+                      Average Response
+                    </h4>
+                    <p class="text-lg font-bold">210ms</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Order Confirmation -->
+        <section id="order-confirmation-view" class="py-8 hidden">
+          <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto text-center card py-10">
+              <div
+                class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6"
+              >
+                <i class="fas fa-check text-3xl text-green-600"></i>
+              </div>
+              <h2 class="text-3xl font-bold mb-2">Order Confirmed!</h2>
+              <p class="text-lg text-gray-600 mb-6">
+                Your order has been placed successfully
+              </p>
+
+              <div
+                class="max-w-sm mx-auto text-left bg-gray-50 rounded-lg p-4 mb-6"
+              >
+                <div class="flex justify-between mb-2">
+                  <span class="text-gray-600">Order Number:</span>
+                  <span id="confirmation-order-id" class="font-medium"
+                    >ORD-12345</span
+                  >
+                </div>
+                <div class="flex justify-between mb-2">
+                  <span class="text-gray-600">Date:</span>
+                  <span id="confirmation-date" class="font-medium"
+                    >May 15, 2025</span
+                  >
+                </div>
+                <div class="flex justify-between mb-2">
+                  <span class="text-gray-600">Total Amount:</span>
+                  <span id="confirmation-amount" class="font-medium"
+                    >$24.50</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Payment Method:</span>
+                  <span id="confirmation-payment" class="font-medium"
+                    >Credit Card</span
+                  >
+                </div>
+              </div>
+
+              <p class="text-gray-600 mb-6">
+                A confirmation email has been sent to your registered email
+                address. You can track your order in your dashboard.
+              </p>
+
+              <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a
+                  href="javascript:void(0)"
+                  id="view-order-details"
+                  class="btn-outline"
+                >
+                  <i class="fas fa-list-alt mr-2"></i> View Order Details
+                </a>
+                <a
+                  href="javascript:void(0)"
+                  id="back-to-shopping"
+                  class="btn-primary"
+                >
+                  <i class="fas fa-shopping-basket mr-2"></i> Continue Shopping
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- AI Matching Panel -->
+      <div
+        id="ai-side-panel"
+        class="fixed inset-y-0 right-0 w-80 bg-white shadow-lg transform translate-x-full transition-transform duration-300 z-30"
+      >
+        <div class="flex justify-between items-center p-4 border-b">
+          <h3 class="font-semibold">
+            <i class="fas fa-brain text-purple-600 mr-2"></i> AI Matches
+          </h3>
+          <button id="close-ai-panel" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="p-4">
+          <div id="ai-panel-loading" class="text-center py-8">
+            <div
+              class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-700"
+            ></div>
+            <p class="mt-2 text-gray-600">Loading personalized matches...</p>
+          </div>
+          <div id="ai-panel-content" class="hidden">
+            <p class="text-sm text-gray-600 mb-4">
+              Here are some matches based on your profile and activity:
+            </p>
+
+            <div class="space-y-4">
+              <div class="border border-gray-200 rounded p-3 hover:bg-gray-50">
+                <h4 class="font-medium">Organic Apples</h4>
+                <p class="text-sm text-gray-600">From Green Valley Farm</p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-green-600 font-medium">$3.99/kg</span>
+                  <button
+                    class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded"
+                  >
+                    92% Match
+                  </button>
+                </div>
+              </div>
+
+              <div class="border border-gray-200 rounded p-3 hover:bg-gray-50">
+                <h4 class="font-medium">Fresh Carrots</h4>
+                <p class="text-sm text-gray-600">From Sunrise Farms</p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-green-600 font-medium">$2.50/kg</span>
+                  <button
+                    class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded"
+                  >
+                    87% Match
+                  </button>
+                </div>
+              </div>
+
+              <div class="border border-gray-200 rounded p-3 hover:bg-gray-50">
+                <h4 class="font-medium">Farm to Table Restaurant</h4>
+                <p class="text-sm text-gray-600">
+                  Potential buyer for your produce
+                </p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-blue-600 text-sm">Regular buyer</span>
+                  <button
+                    class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded"
+                  >
+                    81% Match
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button
+          id="toggle-ai-panel"
+          class="absolute left-0 top-1/2 -translate-x-full transform bg-purple-600 text-white p-2 rounded-l-lg shadow-md"
+        >
+          <i class="fas fa-robot"></i>
+        </button>
+      </div>
+
+      <!-- Toast Notifications Container -->
+      <div id="toast-container"></div>
+
+      <!-- Chat Widget -->
+      <div id="chat-widget" class="hidden fixed right-6 bottom-6 z-30">
+        <div
+          class="bg-white rounded-lg shadow-lg w-80 flex flex-col"
+          style="height: 400px"
+        >
+          <div
+            class="p-3 bg-green-600 text-white rounded-t-lg flex justify-between items-center"
+          >
+            <div class="flex items-center">
+              <img
+                id="chat-avatar"
+                src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                alt="Farmer"
+                class="w-8 h-8 rounded-full mr-2"
+              />
+              <span id="chat-name">Farmer Name</span>
+            </div>
+            <button id="close-chat" class="text-white hover:text-gray-200">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div
+            id="chat-messages"
+            class="flex-grow overflow-y-auto p-3 space-y-3 bg-gray-50"
+          >
+            <!-- Messages will be inserted here -->
+          </div>
+          <div class="p-3 border-t">
+            <form id="chat-form" class="flex">
+              <input
+                type="text"
+                id="chat-input"
+                placeholder="Type a message..."
+                class="input-field rounded-r-none flex-grow"
+              />
+              <button
+                type="submit"
+                class="bg-green-600 text-white px-4 py-2 rounded-r-lg"
+              >
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <h3 class="text-lg font-semibold mb-4">Zao-Direct</h3>
+              <p class="text-gray-400">
+                Connecting small-scale farmers with buyers through AI-powered
+                matching.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+              <ul class="space-y-2">
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >About Us</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >How It Works</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >Success Stories</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >Blog</a
+                  >
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold mb-4">Support</h3>
+              <ul class="space-y-2">
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >Help Center</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >Contact Us</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >Privacy Policy</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="javascript:void(0)"
+                    class="text-gray-400 hover:text-white"
+                    >Terms of Service</a
+                  >
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold mb-4">Connect with Us</h3>
+              <div class="flex space-x-4 mb-4">
+                <a
+                  href="javascript:void(0)"
+                  class="text-gray-400 hover:text-white"
+                  ><i class="fab fa-facebook-f"></i
+                ></a>
+                <a
+                  href="javascript:void(0)"
+                  class="text-gray-400 hover:text-white"
+                  ><i class="fab fa-twitter"></i
+                ></a>
+                <a
+                  href="javascript:void(0)"
+                  class="text-gray-400 hover:text-white"
+                  ><i class="fab fa-instagram"></i
+                ></a>
+                <a
+                  href="javascript:void(0)"
+                  class="text-gray-400 hover:text-white"
+                  ><i class="fab fa-linkedin-in"></i
+                ></a>
+              </div>
+              <p class="text-gray-400">Subscribe to our newsletter</p>
+              <div class="flex mt-2">
+                <input
+                  type="email"
+                  placeholder="Your email"
+                  class="px-3 py-2 bg-gray-700 text-white rounded-l-lg focus:outline-none w-full"
+                />
+                <button class="bg-green-600 text-white px-4 py-2 rounded-r-lg">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500"
+          >
+            <p>&copy; 2025 Zao-Direct. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script id="app-script">
+      document.addEventListener("DOMContentLoaded", function () {
+        // Initialize the app state
+        const appState = {
+          currentView: "welcome-view",
+          user: null,
+          isLoggedIn: false,
+          userType: null, // 'farmer' or 'buyer'
+          listings: [],
+          orders: [],
+          messages: {},
+        };
+
+        // Navigation functions
+        function showView(viewId) {
+          // Hide all views
+          document.querySelectorAll("main > section").forEach((view) => {
+            view.classList.add("hidden");
+          });
+
+          // Show the selected view
+          const view = document.getElementById(viewId);
+          if (view) {
+            view.classList.remove("hidden");
+            appState.currentView = viewId;
+            window.scrollTo(0, 0);
+          }
+        }
+
+        function updateNavigation() {
+          const navLinks = document.getElementById("nav-links");
+          const authButtons = document.getElementById("auth-buttons");
+          const userProfileNav = document.getElementById("user-profile-nav");
+
+          if (appState.isLoggedIn) {
+            navLinks.classList.remove("hidden");
+            authButtons.classList.add("hidden");
+            userProfileNav.classList.remove("hidden");
+            document.getElementById("user-name-display").textContent =
+              appState.user.displayName || "User";
+            if (appState.user.profileImage) {
+              document.getElementById("user-avatar").src =
+                appState.user.profileImage;
+            }
+
+            // Make sure logout button is wired up
+            const logoutButton = document.getElementById("logout-button");
+            if (logoutButton) {
+              logoutButton.addEventListener("click", handleLogout);
+            }
+          } else {
+            navLinks.classList.add("hidden");
+            authButtons.classList.remove("hidden");
+            userProfileNav.classList.add("hidden");
+          }
+        }
+
+        // Logout handler function
+        function handleLogout() {
+          // Clear localStorage
+          localStorage.removeItem("agrilink_user");
+          localStorage.removeItem("agrilink_userType");
+          localStorage.removeItem("agrilink_listings");
+          localStorage.removeItem("agrilink_orders");
+
+          // Reset app state
+          appState.isLoggedIn = false;
+          appState.user = null;
+          appState.userType = null;
+          appState.listings = [];
+          appState.orders = [];
+
+          // Update UI
+          updateNavigation();
+          showView("welcome-view");
+          showToast("You have been logged out successfully");
+        }
+
+        // Toast notification function
+        function showToast(message, type = "success") {
+          const toastContainer = document.getElementById("toast-container");
+          const toast = document.createElement("div");
+
+          toast.className = "toast";
+
+          if (type === "success") {
+            toast.innerHTML = `
+            <div class="bg-green-100 text-green-700 p-2 rounded-full mr-3">
+              <i class="fas fa-check"></i>
+            </div>
+            <span>${message}</span>
+          `;
+          } else if (type === "error") {
+            toast.innerHTML = `
+            <div class="bg-red-100 text-red-700 p-2 rounded-full mr-3">
+              <i class="fas fa-times"></i>
+            </div>
+            <span>${message}</span>
+          `;
+          } else if (type === "info") {
+            toast.innerHTML = `
+            <div class="bg-blue-100 text-blue-700 p-2 rounded-full mr-3">
+              <i class="fas fa-info"></i>
+            </div>
+            <span>${message}</span>
+          `;
+          }
+
+          toastContainer.appendChild(toast);
+
+          // Remove toast after 3 seconds
+          setTimeout(() => {
+            toast.remove();
+          }, 3000);
+        }
+
+        // Event Listeners for Welcome View
+        document
+          .getElementById("farmer-signup")
+          .addEventListener("click", function () {
+            appState.userType = "farmer";
+            document
+              .querySelectorAll('input[name="user-type"]')
+              .forEach((radio) => {
+                if (radio.value === "farmer") radio.checked = true;
+              });
+            document.getElementById("auth-title").textContent =
+              "Create Farmer Account";
+            document.getElementById("auth-subtitle").textContent =
+              "Join as a farmer and start listing your produce";
+            showView("auth-view");
+          });
+
+        document
+          .getElementById("buyer-signup")
+          .addEventListener("click", function () {
+            appState.userType = "buyer";
+            document
+              .querySelectorAll('input[name="user-type"]')
+              .forEach((radio) => {
+                if (radio.value === "buyer") radio.checked = true;
+              });
+            document.getElementById("auth-title").textContent =
+              "Create Buyer Account";
+            document.getElementById("auth-subtitle").textContent =
+              "Join as a buyer and discover fresh local produce";
+            showView("auth-view");
+          });
+
+        // Event Listeners for Auth View
+        document
+          .getElementById("tab-signup")
+          .addEventListener("click", function () {
+            this.classList.add("tab-active");
+            this.classList.remove("tab-inactive");
+            document.getElementById("tab-login").classList.add("tab-inactive");
+            document.getElementById("tab-login").classList.remove("tab-active");
+            document.getElementById("signup-form").classList.remove("hidden");
+            document.getElementById("login-form").classList.add("hidden");
+          });
+
+        document
+          .getElementById("tab-login")
+          .addEventListener("click", function () {
+            this.classList.add("tab-active");
+            this.classList.remove("tab-inactive");
+            document.getElementById("tab-signup").classList.add("tab-inactive");
+            document
+              .getElementById("tab-signup")
+              .classList.remove("tab-active");
+            document.getElementById("signup-form").classList.add("hidden");
+            document.getElementById("login-form").classList.remove("hidden");
+          });
+
+        document
+          .getElementById("signup-form")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const confirmPassword =
+              document.getElementById("confirm-password").value;
+            const userType = document.querySelector(
+              'input[name="user-type"]:checked'
+            ).value;
+
+            if (password !== confirmPassword) {
+              showToast("Passwords do not match", "error");
+              return;
+            }
+
+            // Simulate API call
+            setTimeout(() => {
+              appState.isLoggedIn = true;
+              appState.userType = userType;
+              appState.user = {
+                email: email,
+                displayName: email.split("@")[0],
+                profileImage:
+                  "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
+              };
+
+              localStorage.setItem(
+                "agrilink_user",
+                JSON.stringify(appState.user)
+              );
+              localStorage.setItem("agrilink_userType", userType);
+
+              updateNavigation();
+              showView("profile-setup-view");
+              showToast("Account created successfully!");
+            }, 1000);
+          });
+
+        document
+          .getElementById("login-form")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById("login-email").value;
+            const password = document.getElementById("login-password").value;
+
+            // Simulate API call
+            setTimeout(() => {
+              // Check if we have a stored user
+              const storedUser = localStorage.getItem("agrilink_user");
+              const storedUserType = localStorage.getItem("agrilink_userType");
+
+              if (storedUser) {
+                appState.user = JSON.parse(storedUser);
+                appState.userType = storedUserType;
+              } else {
+                // Default user if none exists
+                appState.user = {
+                  email: email,
+                  displayName: email.split("@")[0],
+                  profileImage:
+                    "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
+                };
+                appState.userType = "farmer"; // Default to farmer
+              }
+
+              appState.isLoggedIn = true;
+              updateNavigation();
+
+              if (appState.userType === "farmer") {
+                showView("farmer-dashboard-view");
+              } else {
+                showView("marketplace-view");
+                loadMarketplaceListings();
+              }
+
+              showToast("Login successful!");
+            }, 1000);
+          });
+
+        // Event Listeners for Navigation
+        document
+          .getElementById("login-button")
+          .addEventListener("click", function () {
+            document.getElementById("tab-login").click();
+            showView("auth-view");
+          });
+
+        document
+          .getElementById("signup-button")
+          .addEventListener("click", function () {
+            document.getElementById("tab-signup").click();
+            showView("auth-view");
+          });
+
+        document
+          .getElementById("home-link")
+          .addEventListener("click", function () {
+            if (appState.isLoggedIn) {
+              if (appState.userType === "farmer") {
+                showView("farmer-dashboard-view");
+              } else {
+                showView("marketplace-view");
+                loadMarketplaceListings();
+              }
+            } else {
+              showView("welcome-view");
+            }
+          });
+
+        // Add event listeners to nav links
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          link.addEventListener("click", function () {
+            const view = this.dataset.view;
+            if (view === "marketplace") {
+              showView("marketplace-view");
+              loadMarketplaceListings();
+            } else if (view === "my-dashboard") {
+              if (appState.userType === "farmer") {
+                showView("farmer-dashboard-view");
+              } else {
+                // Buyer dashboard (not implemented in this prototype)
+                showToast("Buyer dashboard coming soon!", "info");
+              }
+            } else if (view === "ai-matches") {
+              showView("ai-matches-view");
+              initializeAiMatchesCharts();
+            } else {
+              showView(view + "-view");
+            }
+          });
+        });
+
+        // Profile Setup
+        document
+          .getElementById("upload-profile-image")
+          .addEventListener("click", function () {
+            document.getElementById("profile-image-input").click();
+          });
+
+        document
+          .getElementById("profile-image-input")
+          .addEventListener("change", function (e) {
+            const file = e.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = function (event) {
+                document.getElementById("profile-image-preview").src =
+                  event.target.result;
+                document
+                  .getElementById("profile-image-preview")
+                  .classList.remove("hidden");
+              };
+              reader.readAsDataURL(file);
+            }
+          });
+
+        document
+          .getElementById("profile-setup-form")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const displayName = document.getElementById("display-name").value;
+            const location = document.getElementById("location").value;
+            const phone = document.getElementById("phone").value;
+
+            let farmInfo = {};
+            if (appState.userType === "farmer") {
+              farmInfo = {
+                farmName: document.getElementById("farm-name").value,
+                farmDescription:
+                  document.getElementById("farm-description").value,
+              };
+            }
+
+            // Update user object
+            appState.user.displayName = displayName;
+            appState.user.location = location;
+            appState.user.phone = phone;
+            appState.user.profileImage = document.getElementById(
+              "profile-image-preview"
+            ).src;
+
+            if (appState.userType === "farmer") {
+              appState.user.farmName = farmInfo.farmName;
+              appState.user.farmDescription = farmInfo.farmDescription;
+            }
+
+            // Save to localStorage
+            localStorage.setItem(
+              "agrilink_user",
+              JSON.stringify(appState.user)
+            );
+
+            // Update UI
+            document.getElementById("user-name-display").textContent =
+              displayName;
+            document.getElementById("user-avatar").src =
+              appState.user.profileImage;
+
+            if (appState.userType === "farmer") {
+              showView("farmer-dashboard-view");
+            } else {
+              showView("marketplace-view");
+              loadMarketplaceListings();
+            }
+
+            showToast("Profile setup complete!");
+          });
+
+        document
+          .getElementById("use-my-location")
+          .addEventListener("click", function () {
+            // This would use the geolocation API in a real application
+            document.getElementById("location").value = "San Francisco, CA";
+            showToast("Location detected!", "info");
+          });
+
+        // Initialize farmer-specific elements based on user type
+        function updateUserTypeSpecificElements() {
+          const farmerOnlyElements = document.querySelectorAll(".farmer-only");
+          if (appState.userType === "farmer") {
+            farmerOnlyElements.forEach((el) => el.classList.remove("hidden"));
+          } else {
+            farmerOnlyElements.forEach((el) => el.classList.add("hidden"));
+          }
+        }
+
+        // Call this when user type changes
+        updateUserTypeSpecificElements();
+
+        // Farmer Dashboard
+        document
+          .getElementById("create-listing-button")
+          .addEventListener("click", function () {
+            resetCreateListingForm();
+            showView("create-listing-view");
+          });
+
+        document
+          .getElementById("create-first-listing")
+          .addEventListener("click", function () {
+            resetCreateListingForm();
+            showView("create-listing-view");
+          });
+
+        // Dashboard Tabs
+        document.querySelectorAll("[data-tab]").forEach((tab) => {
+          tab.addEventListener("click", function () {
+            const tabId = this.dataset.tab;
+
+            // Update active tab style
+            document.querySelectorAll("[data-tab]").forEach((t) => {
+              t.classList.remove("tab-active");
+              t.classList.add("tab-inactive");
+            });
+            this.classList.add("tab-active");
+            this.classList.remove("tab-inactive");
+
+            // Show selected tab content
+            document.querySelectorAll('[id$="-tab"]').forEach((content) => {
+              content.classList.add("hidden");
+            });
+            document.getElementById(tabId + "-tab").classList.remove("hidden");
+
+            if (tabId === "earnings") {
+              initializeEarningsChart();
+            }
+          });
+        });
+
+        // Create Listing Steps
+        document
+          .getElementById("back-to-dashboard")
+          .addEventListener("click", function () {
+            showView("farmer-dashboard-view");
+          });
+
+        document
+          .getElementById("next-step-1")
+          .addEventListener("click", function () {
+            document.getElementById("listing-step-1").classList.add("hidden");
+            document
+              .getElementById("listing-step-2")
+              .classList.remove("hidden");
+            document.getElementById("step-indicator").textContent =
+              "Step 2 of 3";
+            document.getElementById("progress-bar").style.width = "66%";
+            document.getElementById("progress-percentage").textContent = "66%";
+          });
+
+        document
+          .getElementById("prev-step-2")
+          .addEventListener("click", function () {
+            document.getElementById("listing-step-2").classList.add("hidden");
+            document
+              .getElementById("listing-step-1")
+              .classList.remove("hidden");
+            document.getElementById("step-indicator").textContent =
+              "Step 1 of 3";
+            document.getElementById("progress-bar").style.width = "33%";
+            document.getElementById("progress-percentage").textContent = "33%";
+          });
+
+        document
+          .getElementById("next-step-2")
+          .addEventListener("click", function () {
+            // Validate required fields
+            const title = document.getElementById("listing-title").value;
+            const category = document.getElementById("listing-category").value;
+            const quantity = document.getElementById("listing-quantity").value;
+            const price = document.getElementById("listing-price").value;
+
+            if (!title || !category || !quantity || !price) {
+              showToast("Please fill in all required fields", "error");
+              return;
+            }
+
+            // Update preview
+            document.getElementById("preview-title").textContent = title;
+            document.getElementById("preview-category").textContent = category;
+            document.getElementById("preview-description").textContent =
+              document.getElementById("listing-description").value ||
+              "No description provided";
+            document.getElementById(
+              "preview-quantity"
+            ).textContent = `${quantity} ${
+              document.getElementById("listing-unit").value
+            }`;
+            document.getElementById(
+              "preview-price"
+            ).textContent = `$${price} per ${
+              document.getElementById("listing-unit").value
+            }`;
+            document.getElementById("preview-location").textContent =
+              document.getElementById("listing-location").value ||
+              "Not specified";
+
+            document.getElementById("listing-step-2").classList.add("hidden");
+            document
+              .getElementById("listing-step-3")
+              .classList.remove("hidden");
+            document.getElementById("step-indicator").textContent =
+              "Step 3 of 3";
+            document.getElementById("progress-bar").style.width = "100%";
+            document.getElementById("progress-percentage").textContent = "100%";
+          });
+
+        document
+          .getElementById("prev-step-3")
+          .addEventListener("click", function () {
+            document.getElementById("listing-step-3").classList.add("hidden");
+            document
+              .getElementById("listing-step-2")
+              .classList.remove("hidden");
+            document.getElementById("step-indicator").textContent =
+              "Step 2 of 3";
+            document.getElementById("progress-bar").style.width = "66%";
+            document.getElementById("progress-percentage").textContent = "66%";
+          });
+
+        // Handle image uploads for listings
+        document.querySelectorAll(".listing-image-input").forEach((input) => {
+          input.addEventListener("change", function (e) {
+            const file = e.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              const index = this.dataset.index;
+
+              reader.onload = function (event) {
+                // Create an image element to replace the placeholder
+                const img = document.createElement("img");
+                img.src = event.target.result;
+                img.classList.add(
+                  "w-full",
+                  "h-full",
+                  "object-cover",
+                  "rounded-lg"
+                );
+
+                const parent = input.parentElement;
+
+                // Remove the icon and text
+                Array.from(parent.children).forEach((child) => {
+                  if (child !== input) {
+                    parent.removeChild(child);
+                  }
+                });
+
+                // Add the image
+                parent.appendChild(img);
+
+                // Store the image in appState for the preview
+                if (!appState.tempListingImages) {
+                  appState.tempListingImages = [];
+                }
+                appState.tempListingImages[index] = event.target.result;
+              };
+
+              reader.readAsDataURL(file);
+            }
+          });
+        });
+
+        document
+          .getElementById("submit-listing")
+          .addEventListener("click", function () {
+            // Create listing object
+            const listing = {
+              id: "listing-" + Date.now(),
+              title: document.getElementById("listing-title").value,
+              category: document.getElementById("listing-category").value,
+              description: document.getElementById("listing-description").value,
+              quantity: document.getElementById("listing-quantity").value,
+              unit: document.getElementById("listing-unit").value,
+              price: document.getElementById("listing-price").value,
+              location: document.getElementById("listing-location").value,
+              images: appState.tempListingImages || [],
+              createdAt: new Date().toISOString(),
+              seller: {
+                id: "user-1", // In a real app this would be the actual user ID
+                name: appState.user.displayName,
+                avatar: appState.user.profileImage,
+              },
+            };
+
+            // Add to listings array
+            if (!appState.listings) {
+              appState.listings = [];
+            }
+            appState.listings.unshift(listing);
+
+            // Save to localStorage
+            localStorage.setItem(
+              "agrilink_listings",
+              JSON.stringify(appState.listings)
+            );
+
+            // Update UI
+            updateListingsCount();
+            populateListingsGrid();
+
+            showView("farmer-dashboard-view");
+            showToast("Listing created successfully!");
+
+            // Clear temp images
+            appState.tempListingImages = null;
+          });
+
+        // Function to reset the create listing form
+        function resetCreateListingForm() {
+          // Reset form fields
+          document.getElementById("listing-title").value = "";
+          document.getElementById("listing-category").value = "";
+          document.getElementById("listing-description").value = "";
+          document.getElementById("listing-quantity").value = "";
+          document.getElementById("listing-price").value = "";
+          document.getElementById("listing-location").value = "";
+
+          // Reset image uploads
+          document
+            .querySelectorAll(".listing-image-input")
+            .forEach((input, index) => {
+              input.value = "";
+              const parent = input.parentElement;
+
+              // Reset the placeholder
+              parent.innerHTML = `
+            <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+            <span class="text-sm text-gray-500">Photo ${index + 1}</span>
+            <input type="file" class="listing-image-input absolute inset-0 opacity-0 cursor-pointer" data-index="${index}" accept="image/*">
+          `;
+            });
+
+          // Reset preview
+          document.getElementById("preview-title").textContent = "-";
+          document.getElementById("preview-category").textContent = "-";
+          document.getElementById("preview-description").textContent = "-";
+          document.getElementById("preview-quantity").textContent = "-";
+          document.getElementById("preview-price").textContent = "-";
+          document.getElementById("preview-location").textContent = "-";
+          document.getElementById("preview-images").innerHTML = `
+          <div class="w-20 h-20 bg-gray-100 rounded flex items-center justify-center">
+            <i class="fas fa-image text-gray-400"></i>
+          </div>
+        `;
+
+          // Reset progress
+          document.getElementById("listing-step-1").classList.remove("hidden");
+          document.getElementById("listing-step-2").classList.add("hidden");
+          document.getElementById("listing-step-3").classList.add("hidden");
+          document.getElementById("step-indicator").textContent = "Step 1 of 3";
+          document.getElementById("progress-bar").style.width = "33%";
+          document.getElementById("progress-percentage").textContent = "33%";
+
+          // Clear temp images
+          appState.tempListingImages = null;
+        }
+
+        // Update the count of active listings
+        function updateListingsCount() {
+          const count = appState.listings ? appState.listings.length : 0;
+          document.getElementById("active-listings-count").textContent = count;
+
+          // Show/hide the "no listings" message
+          if (count > 0) {
+            document.getElementById("no-listings").classList.add("hidden");
+            document.getElementById("listings-grid").classList.remove("hidden");
+          } else {
+            document.getElementById("no-listings").classList.remove("hidden");
+            document.getElementById("listings-grid").classList.add("hidden");
+          }
+        }
+
+        // Populate the listings grid in the farmer dashboard
+        function populateListingsGrid() {
+          const grid = document.getElementById("listings-grid");
+          if (!grid) return;
+
+          grid.innerHTML = "";
+
+          if (!appState.listings || appState.listings.length === 0) {
+            updateListingsCount();
+            return;
+          }
+
+          appState.listings.forEach((listing) => {
+            const card = document.createElement("div");
+            card.className = "card hover:shadow-lg transition-shadow";
+
+            const imageUrl =
+              listing.images && listing.images.length > 0
+                ? listing.images[0]
+                : "https://cdn.pixabay.com/photo/2015/12/09/17/11/vegetables-1085063_960_720.jpg";
+
+            card.innerHTML = `
+            <div class="relative">
+              <img src="${imageUrl}" alt="${
+              listing.title
+            }" class="w-full h-48 object-cover rounded-t-lg">
+              <div class="absolute top-2 right-2 bg-white rounded-full p-2">
+                <button class="edit-listing text-blue-600 hover:text-blue-800 mr-1" data-id="${
+                  listing.id
+                }">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="delete-listing text-red-600 hover:text-red-800" data-id="${
+                  listing.id
+                }">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="font-semibold mb-1">${listing.title}</h3>
+              <div class="flex justify-between items-center mb-2">
+                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">${
+                  listing.category
+                }</span>
+                <span class="text-green-700 font-bold">$${listing.price}/${
+              listing.unit
+            }</span>
+              </div>
+              <p class="text-sm text-gray-600 mb-2">${listing.quantity} ${
+              listing.unit
+            } available</p>
+              <div class="flex items-center text-sm text-gray-500">
+                <i class="fas fa-map-marker-alt mr-1"></i> ${
+                  listing.location || "Location not specified"
+                }
+              </div>
+            </div>
+          `;
+
+            grid.appendChild(card);
+          });
+
+          // Add event listeners for edit/delete buttons
+          document.querySelectorAll(".edit-listing").forEach((button) => {
+            button.addEventListener("click", function () {
+              const listingId = this.dataset.id;
+              // In a real app, this would load the listing for editing
+              showToast("Edit functionality will be added soon!", "info");
+            });
+          });
+
+          document.querySelectorAll(".delete-listing").forEach((button) => {
+            button.addEventListener("click", function () {
+              const listingId = this.dataset.id;
+
+              Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#4CAF50",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!",
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  // Remove the listing
+                  appState.listings = appState.listings.filter(
+                    (listing) => listing.id !== listingId
+                  );
+
+                  // Save to localStorage
+                  localStorage.setItem(
+                    "agrilink_listings",
+                    JSON.stringify(appState.listings)
+                  );
+
+                  // Update UI
+                  populateListingsGrid();
+                  updateListingsCount();
+
+                  showToast("Listing deleted successfully!");
+                }
+              });
+            });
+          });
+
+          updateListingsCount();
+        }
+
+        // Initialize earnings chart
+        function initializeEarningsChart() {
+          const ctx = document.getElementById("earnings-chart");
+          if (!ctx) return;
+
+          // Clear any existing chart
+          if (ctx.chart) {
+            ctx.chart.destroy();
+          }
+
+          // Sample data
+          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+          const earningsData = [0, 0, 0, 0, 0, 0]; // Empty data for prototype
+
+          ctx.chart = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: months,
+              datasets: [
+                {
+                  label: "Monthly Earnings ($)",
+                  data: earningsData,
+                  backgroundColor: "rgba(76, 175, 80, 0.5)",
+                  borderColor: "rgba(76, 175, 80, 1)",
+                  borderWidth: 1,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        }
+
+        // Marketplace functions
+        function loadMarketplaceListings() {
+          const marketplaceGrid = document.getElementById("marketplace-grid");
+          if (!marketplaceGrid) return;
+
+          // Clear current content and show loading state
+          marketplaceGrid.innerHTML = `
+          <div class="col-span-full flex justify-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-700"></div>
+          </div>
+        `;
+
+          // Simulate API call to get listings
+          setTimeout(() => {
+            // Get listings from localStorage or use sample data
+            let listings = [];
+
+            const storedListings = localStorage.getItem("agrilink_listings");
+            if (storedListings) {
+              listings = JSON.parse(storedListings);
+            }
+
+            // If no listings, add some sample ones
+            if (!listings || listings.length === 0) {
+              listings = getSampleListings();
+              localStorage.setItem(
+                "agrilink_listings",
+                JSON.stringify(listings)
+              );
+            }
+
+            // Render listings
+            renderMarketplaceListings(listings);
+          }, 1000);
+        }
+
+        function renderMarketplaceListings(listings) {
+          const marketplaceGrid = document.getElementById("marketplace-grid");
+          if (!marketplaceGrid) return;
+
+          marketplaceGrid.innerHTML = "";
+
+          if (!listings || listings.length === 0) {
+            marketplaceGrid.innerHTML = `
+            <div class="col-span-full text-center py-12">
+              <div class="text-gray-500">
+                <i class="fas fa-search text-4xl mb-4"></i>
+                <h3 class="text-xl font-medium mb-2">No listings found</h3>
+                <p>Try adjusting your filters or check back later.</p>
+              </div>
+            </div>
+          `;
+            return;
+          }
+
+          listings.forEach((listing) => {
+            const card = document.createElement("div");
+            card.className =
+              "bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow cursor-pointer product-card";
+            card.dataset.id = listing.id;
+
+            const imageUrl =
+              listing.images && listing.images.length > 0
+                ? listing.images[0]
+                : "https://cdn.pixabay.com/photo/2015/12/09/17/11/vegetables-1085063_960_720.jpg";
+
+            card.innerHTML = `
+            <img src="${imageUrl}" alt="${
+              listing.title
+            }" class="w-full h-48 object-cover">
+            <div class="p-4">
+              <div class="flex justify-between items-start">
+                <h3 class="font-medium">${listing.title}</h3>
+                <span class="text-green-700 font-bold">$${listing.price}/${
+              listing.unit
+            }</span>
+              </div>
+              <div class="flex items-center mt-2">
+                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">${
+                  listing.category
+                }</span>
+                <div class="flex items-center ml-auto text-xs text-gray-500">
+                  <i class="fas fa-map-marker-alt mr-1"></i> ${
+                    listing.location || "Location not specified"
+                  }
+                </div>
+              </div>
+              <div class="flex justify-between items-center mt-3">
+                <div class="flex items-center">
+                  <img src="${
+                    listing.seller.avatar ||
+                    "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                  }" alt="Seller" class="w-6 h-6 rounded-full mr-2">
+                  <span class="text-xs text-gray-600">${
+                    listing.seller.name
+                  }</span>
+                </div>
+                <span class="text-xs text-gray-500">${formatDate(
+                  listing.createdAt
+                )}</span>
+              </div>
+            </div>
+          `;
+
+            marketplaceGrid.appendChild(card);
+          });
+
+          // Add click event to product cards
+          document.querySelectorAll(".product-card").forEach((card) => {
+            card.addEventListener("click", function () {
+              const listingId = this.dataset.id;
+              const listing = listings.find((l) => l.id === listingId);
+              if (listing) {
+                showProductDetail(listing);
+              }
+            });
+          });
+        }
+
+        // Helper function to format dates
+        function formatDate(dateString) {
+          const date = new Date(dateString);
+          return date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          });
+        }
+
+        // Show product detail
+        function showProductDetail(product) {
+          // Set product details
+          document.getElementById("product-title").textContent = product.title;
+          document.getElementById("product-category").textContent =
+            product.category;
+          document.getElementById("product-location").textContent =
+            product.location || "Location not specified";
+          document.getElementById("product-price").textContent = product.price;
+          document.getElementById("product-unit").textContent = product.unit;
+          document.getElementById("product-description").textContent =
+            product.description || "No description provided";
+          document.getElementById("product-quantity").textContent =
+            product.quantity;
+          document.getElementById("product-quantity-unit").textContent =
+            product.unit;
+          document.getElementById("order-unit").textContent = product.unit;
+
+          // Set seller info
+          document.getElementById("seller-name").textContent =
+            product.seller.name;
+          document.getElementById("seller-avatar").src =
+            product.seller.avatar ||
+            "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
+          document.getElementById("seller-joined").textContent =
+            "Joined Zao-Direct in 2025";
+
+          // Set main image
+          const mainImageContainer =
+            document.getElementById("product-image-main");
+          const mainImage = mainImageContainer.querySelector("img");
+
+          if (product.images && product.images.length > 0) {
+            mainImage.src = product.images[0];
+            mainImage.classList.remove("hidden");
+            mainImageContainer.querySelector("div").classList.add("hidden");
+          } else {
+            mainImage.classList.add("hidden");
+            mainImageContainer.querySelector("div").classList.remove("hidden");
+          }
+
+          // Set thumbnails
+          const thumbnailsContainer =
+            document.getElementById("product-thumbnails");
+          thumbnailsContainer.innerHTML = "";
+
+          if (product.images && product.images.length > 0) {
+            product.images.forEach((imageUrl, index) => {
+              const thumbnail = document.createElement("div");
+              thumbnail.className =
+                index === 0
+                  ? "border-2 border-green-500 rounded-lg overflow-hidden"
+                  : "border border-gray-200 rounded-lg overflow-hidden";
+              thumbnail.innerHTML = `<img src="${imageUrl}" alt="Thumbnail" class="w-full h-16 object-cover">`;
+
+              // Add click event to thumbnail
+              thumbnail.addEventListener("click", function () {
+                mainImage.src = imageUrl;
+                mainImage.classList.remove("hidden");
+                mainImageContainer.querySelector("div").classList.add("hidden");
+
+                // Update active thumbnail
+                document
+                  .querySelectorAll("#product-thumbnails > div")
+                  .forEach((el) => {
+                    el.className =
+                      "border border-gray-200 rounded-lg overflow-hidden";
+                  });
+                thumbnail.className =
+                  "border-2 border-green-500 rounded-lg overflow-hidden";
+              });
+
+              thumbnailsContainer.appendChild(thumbnail);
+            });
+          } else {
+            // Create placeholder thumbnails
+            for (let i = 0; i < 5; i++) {
+              const thumbnail = document.createElement("div");
+              thumbnail.className =
+                "border border-gray-200 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center";
+              thumbnail.innerHTML =
+                '<i class="fas fa-image text-gray-400"></i>';
+              thumbnailsContainer.appendChild(thumbnail);
+            }
+          }
+
+          // Save current product to app state for checkout
+          appState.currentProduct = product;
+
+          // Reset order quantity
+          document.getElementById("order-quantity").value = 1;
+
+          // Show product detail view
+          showView("product-detail-view");
+        }
+
+        // Product detail events
+        document
+          .getElementById("back-to-marketplace")
+          .addEventListener("click", function () {
+            showView("marketplace-view");
+          });
+
+        document
+          .getElementById("decrease-quantity")
+          .addEventListener("click", function () {
+            const input = document.getElementById("order-quantity");
+            const currentValue = parseInt(input.value);
+            if (currentValue > 1) {
+              input.value = currentValue - 1;
+            }
+          });
+
+        document
+          .getElementById("increase-quantity")
+          .addEventListener("click", function () {
+            const input = document.getElementById("order-quantity");
+            const currentValue = parseInt(input.value);
+            const maxQuantity = parseInt(
+              document.getElementById("product-quantity").textContent
+            );
+
+            if (currentValue < maxQuantity) {
+              input.value = currentValue + 1;
+            } else {
+              showToast("Cannot exceed available quantity", "error");
+            }
+          });
+
+        document
+          .getElementById("place-order")
+          .addEventListener("click", function () {
+            if (!appState.currentProduct) return;
+
+            const quantity = parseInt(
+              document.getElementById("order-quantity").value
+            );
+            const product = appState.currentProduct;
+
+            // Set checkout information
+            document.getElementById("checkout-product-title").textContent =
+              product.title;
+            document.getElementById(
+              "checkout-product-quantity"
+            ).textContent = `${quantity} ${product.unit}`;
+
+            const imageUrl =
+              product.images && product.images.length > 0
+                ? product.images[0]
+                : "https://cdn.pixabay.com/photo/2015/12/09/17/11/vegetables-1085063_960_720.jpg";
+            document.getElementById("checkout-product-image").src = imageUrl;
+
+            // Calculate costs
+            const subtotal = quantity * parseFloat(product.price);
+            const deliveryFee = 5.0;
+            const serviceFee = subtotal * 0.05; // 5% service fee
+            const total = subtotal + deliveryFee + serviceFee;
+
+            document.getElementById(
+              "checkout-subtotal"
+            ).textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById(
+              "checkout-delivery"
+            ).textContent = `$${deliveryFee.toFixed(2)}`;
+            document.getElementById(
+              "checkout-service-fee"
+            ).textContent = `$${serviceFee.toFixed(2)}`;
+            document.getElementById(
+              "checkout-total"
+            ).textContent = `$${total.toFixed(2)}`;
+
+            // Save order details to app state
+            appState.currentOrder = {
+              product: product,
+              quantity: quantity,
+              subtotal: subtotal,
+              deliveryFee: deliveryFee,
+              serviceFee: serviceFee,
+              total: total,
+            };
+
+            showView("checkout-view");
+          });
+
+        // Checkout events
+        document
+          .getElementById("back-to-product")
+          .addEventListener("click", function () {
+            showView("product-detail-view");
+          });
+
+        document
+          .getElementById("complete-order")
+          .addEventListener("click", function () {
+            // Validate form fields
+            const firstName = document.getElementById(
+              "checkout-first-name"
+            ).value;
+            const lastName =
+              document.getElementById("checkout-last-name").value;
+            const phone = document.getElementById("checkout-phone").value;
+            const address = document.getElementById("checkout-address").value;
+            const city = document.getElementById("checkout-city").value;
+            const zip = document.getElementById("checkout-zip").value;
+
+            if (
+              !firstName ||
+              !lastName ||
+              !phone ||
+              !address ||
+              !city ||
+              !zip
+            ) {
+              showToast("Please fill in all required fields", "error");
+              return;
+            }
+
+            // Show loading state
+            document.getElementById("complete-order").innerHTML = `
+          <div class="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+          Processing...
+        `;
+            document.getElementById("complete-order").disabled = true;
+
+            // Simulate payment processing
+            setTimeout(() => {
+              // Create order object
+              const order = {
+                id: "ORD-" + Math.floor(Math.random() * 10000),
+                date: new Date().toISOString(),
+                product: appState.currentOrder.product,
+                quantity: appState.currentOrder.quantity,
+                total: appState.currentOrder.total,
+                shipping: {
+                  firstName,
+                  lastName,
+                  phone,
+                  address,
+                  city,
+                  zip,
+                  notes: document.getElementById("checkout-notes").value,
+                },
+                status: "confirmed",
+                paymentMethod: document.querySelector(
+                  'input[name="payment-method"]:checked'
+                ).value,
+              };
+
+              // Save order to localStorage
+              if (!appState.orders) {
+                appState.orders = [];
+              }
+              appState.orders.unshift(order);
+              localStorage.setItem(
+                "agrilink_orders",
+                JSON.stringify(appState.orders)
+              );
+
+              // Update pending orders count for farmer
+              const pendingOrdersCount = document.getElementById(
+                "pending-orders-count"
+              );
+              if (pendingOrdersCount) {
+                pendingOrdersCount.textContent = appState.orders.length;
+              }
+
+              // Set confirmation details
+              document.getElementById("confirmation-order-id").textContent =
+                order.id;
+              document.getElementById("confirmation-date").textContent =
+                new Date().toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                });
+              document.getElementById(
+                "confirmation-amount"
+              ).textContent = `$${order.total.toFixed(2)}`;
+
+              const paymentMethodMap = {
+                "credit-card": "Credit Card",
+                paypal: "PayPal",
+                mpesa: "M-Pesa",
+              };
+              document.getElementById("confirmation-payment").textContent =
+                paymentMethodMap[order.paymentMethod];
+
+              // Reset button
+              document.getElementById("complete-order").innerHTML =
+                "Complete Order";
+              document.getElementById("complete-order").disabled = false;
+
+              showView("order-confirmation-view");
+            }, 2000);
+          });
+
+        // Order confirmation events
+        document
+          .getElementById("back-to-shopping")
+          .addEventListener("click", function () {
+            showView("marketplace-view");
+            loadMarketplaceListings();
+          });
+
+        document
+          .getElementById("view-order-details")
+          .addEventListener("click", function () {
+            showToast("Order details functionality coming soon!", "info");
+          });
+
+        // AI side panel
+        document
+          .getElementById("toggle-ai-panel")
+          .addEventListener("click", function () {
+            const panel = document.getElementById("ai-side-panel");
+            panel.classList.toggle("translate-x-full");
+
+            if (!panel.classList.contains("translate-x-full")) {
+              // Show loading state
+              document
+                .getElementById("ai-panel-loading")
+                .classList.remove("hidden");
+              document
+                .getElementById("ai-panel-content")
+                .classList.add("hidden");
+
+              // Simulate loading
+              setTimeout(() => {
+                document
+                  .getElementById("ai-panel-loading")
+                  .classList.add("hidden");
+                document
+                  .getElementById("ai-panel-content")
+                  .classList.remove("hidden");
+              }, 1500);
+            }
+          });
+
+        document
+          .getElementById("close-ai-panel")
+          .addEventListener("click", function () {
+            document
+              .getElementById("ai-side-panel")
+              .classList.add("translate-x-full");
+          });
+
+        // Chat widget
+        document
+          .getElementById("message-seller")
+          .addEventListener("click", function () {
+            document.getElementById("chat-name").textContent =
+              appState.currentProduct.seller.name;
+            document.getElementById("chat-avatar").src =
+              appState.currentProduct.seller.avatar ||
+              "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
+            document.getElementById("chat-widget").classList.remove("hidden");
+          });
+
+        document
+          .getElementById("close-chat")
+          .addEventListener("click", function () {
+            document.getElementById("chat-widget").classList.add("hidden");
+          });
+
+        document
+          .getElementById("chat-form")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const input = document.getElementById("chat-input");
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            const chatMessages = document.getElementById("chat-messages");
+
+            // Add user message
+            const userMessage = document.createElement("div");
+            userMessage.className = "flex justify-end";
+            userMessage.innerHTML = `
+          <div class="bg-green-100 text-green-800 rounded-lg p-3 max-w-xs">
+            <p>${message}</p>
+          </div>
+        `;
+            chatMessages.appendChild(userMessage);
+
+            // Clear input
+            input.value = "";
+
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Simulate reply after delay
+            setTimeout(() => {
+              const replyMessage = document.createElement("div");
+              replyMessage.className = "flex";
+              replyMessage.innerHTML = `
+            <div class="bg-white rounded-lg p-3 max-w-xs shadow-sm">
+              <p>Thank you for your message! I'll get back to you soon.</p>
+            </div>
+          `;
+              chatMessages.appendChild(replyMessage);
+
+              // Scroll to bottom again
+              chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+          });
+
+        // Initialize AI matches charts
+        function initializeAiMatchesCharts() {
+          // Price trends chart
+          const priceTrendsChart =
+            document.getElementById("price-trends-chart");
+          if (priceTrendsChart) {
+            // Clear any existing chart
+            if (priceTrendsChart.chart) {
+              priceTrendsChart.chart.destroy();
+            }
+
+            // Sample data
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+
+            priceTrendsChart.chart = new Chart(priceTrendsChart, {
+              type: "line",
+              data: {
+                labels: months,
+                datasets: [
+                  {
+                    label: "Apples",
+                    data: [3.5, 3.75, 4.0, 3.85, 3.7, 3.65],
+                    borderColor: "rgba(255, 99, 132, 1)",
+                    backgroundColor: "rgba(255, 99, 132, 0.1)",
+                    fill: true,
+                    tension: 0.3,
+                  },
+                  {
+                    label: "Tomatoes",
+                    data: [2.2, 2.35, 2.5, 2.75, 3.0, 2.85],
+                    borderColor: "rgba(54, 162, 235, 1)",
+                    backgroundColor: "rgba(54, 162, 235, 0.1)",
+                    fill: true,
+                    tension: 0.3,
+                  },
+                  {
+                    label: "Corn",
+                    data: [1.75, 1.8, 1.85, 1.9, 2.1, 2.25],
+                    borderColor: "rgba(255, 206, 86, 1)",
+                    backgroundColor: "rgba(255, 206, 86, 0.1)",
+                    fill: true,
+                    tension: 0.3,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  title: {
+                    display: true,
+                    text: "Price Trends ($ per kg)",
+                  },
+                },
+                scales: {
+                  y: {
+                    beginAtZero: false,
+                  },
+                },
+              },
+            });
+          }
+
+          // System metrics chart (for admin)
+          const systemMetricsChart = document.getElementById(
+            "system-metrics-chart"
+          );
+          if (systemMetricsChart) {
+            // Clear any existing chart
+            if (systemMetricsChart.chart) {
+              systemMetricsChart.chart.destroy();
+            }
+
+            // Sample data
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+            systemMetricsChart.chart = new Chart(systemMetricsChart, {
+              type: "line",
+              data: {
+                labels: days,
+                datasets: [
+                  {
+                    label: "User Logins",
+                    data: [45, 52, 38, 41, 56, 28, 32],
+                    borderColor: "rgba(75, 192, 192, 1)",
+                    backgroundColor: "rgba(75, 192, 192, 0.1)",
+                    fill: true,
+                    tension: 0.3,
+                  },
+                  {
+                    label: "Transactions",
+                    data: [12, 15, 8, 10, 14, 6, 9],
+                    borderColor: "rgba(153, 102, 255, 1)",
+                    backgroundColor: "rgba(153, 102, 255, 0.1)",
+                    fill: true,
+                    tension: 0.3,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  title: {
+                    display: true,
+                    text: "Weekly Activity",
+                  },
+                },
+              },
+            });
+          }
+        }
+
+        // Market Filter Events
+        document
+          .getElementById("apply-filters")
+          .addEventListener("click", function () {
+            const category = document.getElementById("filter-category").value;
+            const location = document
+              .getElementById("filter-location")
+              .value.toLowerCase();
+            const maxPrice = document.getElementById("filter-price").value;
+
+            // Get listings from localStorage
+            let listings = [];
+            const storedListings = localStorage.getItem("agrilink_listings");
+
+            if (storedListings) {
+              listings = JSON.parse(storedListings);
+            } else {
+              listings = getSampleListings();
+            }
+
+            // Filter listings
+            const filteredListings = listings.filter((listing) => {
+              let match = true;
+
+              if (category && listing.category !== category) {
+                match = false;
+              }
+
+              if (
+                location &&
+                (!listing.location ||
+                  !listing.location.toLowerCase().includes(location))
+              ) {
+                match = false;
+              }
+
+              if (
+                maxPrice &&
+                parseFloat(listing.price) > parseFloat(maxPrice)
+              ) {
+                match = false;
+              }
+
+              return match;
+            });
+
+            // Render filtered listings
+            renderMarketplaceListings(filteredListings);
+          });
+
+        // Update price display when slider changes
+        document
+          .getElementById("filter-price")
+          .addEventListener("input", function () {
+            document.getElementById("price-display").textContent =
+              "$" + this.value;
+          });
+
+        // Function to provide sample listings if none exist
+        function getSampleListings() {
+          return [
+            {
+              id: "listing-1",
+              title: "Fresh Organic Apples",
+              category: "fruits",
+              description:
+                "Delicious organic apples picked fresh from our orchard. No pesticides or chemicals used.",
+              quantity: "50",
+              unit: "kg",
+              price: "3.99",
+              location: "Green Valley, CA",
+              images: [
+                "https://cdn.pixabay.com/photo/2016/01/05/13/58/apple-1122537_960_720.jpg",
+              ],
+              createdAt: "2025-05-01T12:00:00Z",
+              seller: {
+                id: "user-101",
+                name: "Green Valley Farms",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2017/08/10/01/32/farmer-2616292_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-2",
+              title: "Freshly Harvested Tomatoes",
+              category: "vegetables",
+              description:
+                "Bright red, juicy tomatoes perfect for salads or cooking. Grown with care in our greenhouse.",
+              quantity: "30",
+              unit: "kg",
+              price: "2.50",
+              location: "Sunset Farms, OR",
+              images: [
+                "https://cdn.pixabay.com/photo/2018/07/06/08/49/tomatoes-3520004_960_720.jpg",
+              ],
+              createdAt: "2025-05-02T14:30:00Z",
+              seller: {
+                id: "user-102",
+                name: "Sunset Farms",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2014/05/02/23/52/farmer-336649_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-3",
+              title: "Farm Fresh Eggs",
+              category: "poultry",
+              description:
+                "Free-range chicken eggs from happy hens. Rich yellow yolks and excellent flavor.",
+
+              quantity: "100",
+              unit: "dozen",
+              price: "4.75",
+              location: "Happy Hen Farm, TX",
+              images: [
+                "https://cdn.pixabay.com/photo/2016/07/23/15/24/egg-1536990_960_720.jpg",
+              ],
+              createdAt: "2025-05-03T09:15:00Z",
+              seller: {
+                id: "user-103",
+                name: "Happy Hen Farm",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2014/07/10/17/18/girl-389051_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-4",
+              title: "Organic Sweet Corn",
+              category: "grains",
+              description:
+                "Sweet and tender corn, perfect for grilling or boiling. Picked at peak ripeness.",
+              quantity: "75",
+              unit: "dozen",
+              price: "6.50",
+              location: "Heartland Acres, IA",
+              images: [
+                "https://cdn.pixabay.com/photo/2015/05/26/17/42/pop-corn-785074_960_720.jpg",
+              ],
+              createdAt: "2025-05-03T11:45:00Z",
+              seller: {
+                id: "user-104",
+                name: "Heartland Acres",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2020/11/22/17/28/farmer-5767426_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-5",
+              title: "Fresh Raw Milk",
+              category: "dairy",
+              description:
+                "Rich, creamy raw milk from grass-fed Jersey cows. Perfect for drinking or making cheese.",
+              quantity: "40",
+              unit: "liters",
+              price: "3.25",
+              location: "Golden Meadows, WI",
+              images: [
+                "https://cdn.pixabay.com/photo/2017/07/05/15/41/milk-2474993_960_720.jpg",
+              ],
+              createdAt: "2025-05-04T08:20:00Z",
+              seller: {
+                id: "user-105",
+                name: "Golden Meadows Dairy",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2014/03/25/22/53/farmer-297753_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-6",
+              title: "Fresh Strawberries",
+              category: "fruits",
+              description:
+                "Sweet, juicy strawberries picked at peak ripeness. Perfect for desserts or eating fresh.",
+              quantity: "25",
+              unit: "kg",
+              price: "5.99",
+              location: "Berry Patch Farms, CA",
+              images: [
+                "https://cdn.pixabay.com/photo/2018/04/29/11/54/strawberries-3359755_960_720.jpg",
+              ],
+              createdAt: "2025-05-05T13:10:00Z",
+              seller: {
+                id: "user-106",
+                name: "Berry Patch Farms",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2016/01/19/18/06/hands-1150073_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-7",
+              title: "Fresh Green Beans",
+              category: "vegetables",
+              description:
+                "Crisp, tender green beans freshly picked. Great for stir-fries or as a side dish.",
+              quantity: "20",
+              unit: "kg",
+              price: "3.50",
+              location: "Valley View Farm, WA",
+              images: [
+                "https://cdn.pixabay.com/photo/2016/06/11/15/35/green-beans-1450196_960_720.jpg",
+              ],
+              createdAt: "2025-05-06T15:30:00Z",
+              seller: {
+                id: "user-107",
+                name: "Valley View Farm",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2017/07/16/22/22/hands-2510755_960_720.jpg",
+              },
+            },
+            {
+              id: "listing-8",
+              title: "Organic Brown Rice",
+              category: "grains",
+              description:
+                "Organic brown rice grown without chemicals. Nutritious and delicios.",
+              quantity: "100",
+              unit: "kg",
+              price: "2.75",
+              location: "Rice Fields Farm, AR",
+              images: [
+                "https://cdn.pixabay.com/photo/2020/06/05/16/18/rice-5263926_960_720.jpg",
+              ],
+              createdAt: "2025-05-07T09:45:00Z",
+              seller: {
+                id: "user-108",
+                name: "Rice Fields Farm",
+                avatar:
+                  "https://cdn.pixabay.com/photo/2014/01/24/04/55/asian-250781_960_720.jpg",
+              },
+            },
+          ];
+        }
+
+        // Show welcome view on initial load
+        showView("welcome-view");
+
+        // Check if user is already logged in (from localStorage)
+        const storedUser = localStorage.getItem("agrilink_user");
+        const storedUserType = localStorage.getItem("agrilink_userType");
+
+        if (storedUser) {
+          appState.user = JSON.parse(storedUser);
+          appState.userType = storedUserType;
+          appState.isLoggedIn = true;
+          updateNavigation();
+        }
+
+        // Load listings from localStorage
+        const storedListings = localStorage.getItem("agrilink_listings");
+        if (storedListings) {
+          appState.listings = JSON.parse(storedListings);
+        }
+
+        // Update UI based on loaded data
+        updateListingsCount();
+        populateListingsGrid();
+
+        // Admin functionality - hidden by default
+        // To enable: localStorage.setItem('agrilink_admin', 'true');
+        if (localStorage.getItem("agrilink_admin") === "true") {
+          const adminLink = document.createElement("a");
+          adminLink.href = "javascript:void(0)";
+          adminLink.className = "nav-link text-red-600";
+          adminLink.textContent = "Admin";
+          adminLink.addEventListener("click", function () {
+            showView("admin-view");
+          });
+          document.getElementById("nav-links").appendChild(adminLink);
+        }
+
+        // Change all text instances of AgriLink in the document
+        document
+          .querySelectorAll("p, h1, h2, h3, h4, h5, span, a, button")
+          .forEach((element) => {
+            if (
+              element.childNodes &&
+              element.childNodes.length === 1 &&
+              element.childNodes[0].nodeType === 3
+            ) {
+              element.textContent = element.textContent.replace(
+                /AgriLink/g,
+                "Zao-Direct"
+              );
+            }
+          });
+      });
+    </script>
+  </body>
+</html>
